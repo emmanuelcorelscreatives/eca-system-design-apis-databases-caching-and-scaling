@@ -1,0 +1,22 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 53: Backups and Disaster Recovery
+Resource: Local PostgreSQL restore exercise
+Purpose: Repeat the demonstrated export, isolated restore, and before-and-after checks.
+
+Requires Docker running. Run commands in order from one terminal directory. Use these sample credentials only for this local exercise. Wait for each pg_isready command to report that the server accepts connections before continuing; repeat it if startup is still in progress.
+
+docker run --name booking-primary -e POSTGRES_PASSWORD=localdemo -e POSTGRES_DB=booking -d postgres:17
+docker exec booking-primary pg_isready -U postgres -d booking
+docker exec booking-primary psql -U postgres -d booking -v ON_ERROR_STOP=1 -c "CREATE TABLE bookings (id integer PRIMARY KEY, status text NOT NULL); INSERT INTO bookings VALUES (101, 'confirmed');"
+docker exec booking-primary pg_dump -U postgres -d booking -Fc -f /tmp/booking.dump
+docker cp booking-primary:/tmp/booking.dump ./booking.dump
+docker exec booking-primary psql -U postgres -d booking -v ON_ERROR_STOP=1 -c "INSERT INTO bookings VALUES (102, 'confirmed');"
+docker run --name booking-restore -e POSTGRES_PASSWORD=localdemo -e POSTGRES_DB=booking -d postgres:17
+docker exec booking-restore pg_isready -U postgres -d booking
+docker cp ./booking.dump booking-restore:/tmp/booking.dump
+docker exec booking-restore pg_restore -U postgres -d booking --exit-on-error /tmp/booking.dump
+docker exec booking-primary psql -U postgres -d booking -tAc "SELECT id, status FROM bookings ORDER BY id;"
+docker exec booking-restore psql -U postgres -d booking -tAc "SELECT id, status FROM bookings ORDER BY id;"
+
+Expected check if every preceding command succeeds: the source has confirmed bookings 101 and 102; the restored database has confirmed booking 101 but not 102. Investigate any different result. This export exercise does not test point-in-time recovery or protect against loss of the computer holding booking.dump.
+
+Verified course plan date: 2026-10-27

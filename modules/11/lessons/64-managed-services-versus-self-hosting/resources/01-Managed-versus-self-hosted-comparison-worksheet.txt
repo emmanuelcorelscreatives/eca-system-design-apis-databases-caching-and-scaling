@@ -1,0 +1,23 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 64: Managed Services Versus Self-Hosting
+Resource: Managed versus self-hosted comparison worksheet
+Purpose: Paste a working comparison into Google Sheets and replace illustrative assumptions with estimates for the booking system.
+
+Paste the tab-separated block below into cell A1 of a blank Google Sheet. Amounts are illustrative monthly planning inputs, not provider prices. The difference in row 11 is self-hosted total minus managed total; a positive number favors managed on estimated recurring cost.
+
+Category	Managed RDS	Self-hosted EC2
+Infrastructure per month	1700	900
+Operating hours per month	6	24
+Loaded cost per hour	90	90
+Operating labor per month	=B3*B4	=C3*C4
+Recurring total per month	=B2+B5	=C2+C5
+Comparison	Value	
+Managed infrastructure premium	=B2-C2	
+Self-hosted hours minus managed hours	=C3-B3	
+Value of hours saved	=B9*B4	
+Self-hosted total minus managed total	=C6-B6	
+
+Before replacing B2 and C2: match region, workload, availability configuration, storage, backup retention, purchasing terms, and monthly period. Include applicable backup and transfer charges. Validate the hours with the people who will operate the database. Keep one-time setup and migration effort separate from recurring totals. Also record who owns patching, alerts, recovery exercises, and a possible move to another host.
+
+Evidence for the comparison: RDS documents its managed responsibilities and the customer’s continuing tuning responsibilities. ([docs.aws.amazon.com](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/?utm_source=openai)) Its Multi-AZ database-instance option maintains a standby for failover. ([docs.aws.amazon.com](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZSingleStandby.html?utm_source=openai)) RDS automated backups use a configured retention period, while EC2 customers remain responsible for guest-system maintenance and EBS backups. ([docs.aws.amazon.com](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.html?utm_source=openai)) RDS billing has distinct instance, storage, backup, and transfer components; AWS Pricing Calculator produces estimates rather than bills. ([docs.aws.amazon.com](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/User_DBInstanceBilling.html?utm_source=openai)) PostgreSQL provides export tools, but migration still requires attention to what an export includes and how it is restored. ([postgresql.org](https://www.postgresql.org/docs/current/app-pgdump.html?trk=article-ssr-frontend-pulse_little-text-block&utm_source=openai)) Google Sheets evaluates formulas entered in cells. ([support.google.com](https://support.google.com/docs/answer/46977?hl=En&utm_source=openai))
+
+Verified course plan date: 2026-10-27

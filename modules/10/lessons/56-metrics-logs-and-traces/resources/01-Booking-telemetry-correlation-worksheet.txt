@@ -1,0 +1,28 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 56: Metrics, Logs and Traces
+Resource: Booking telemetry correlation worksheet
+Purpose: Specify safe correlation fields and verify one synthetic booking journey.
+
+Journey: one synthetic POST /bookings attempt, its database call, message publication, and confirmation worker.
+
+Identifiers
+- request_id: generated at the API boundary; identifies one attempt; appears in that attempt’s API logs and response.
+- booking_id: identifies the relevant booking; appears only where needed in authorized application and worker telemetry. It is not an access credential.
+- trace_id and span_id: supplied by active trace context; record on logs when available. Propagate trace context across service calls and in message metadata; inspect a worker span link when applicable.
+
+Example application log fields
+- API: timestamp, component, event, request_id, booking_id when known, trace_id, span_id, controlled outcome.
+- Worker: timestamp, component, event, booking_id, trace_id and span_id when available, controlled outcome.
+- Database interaction: application-side span and named operation; do not assume database-server logs contain application IDs.
+
+Metric labels: use a bounded route template and controlled outcome. Do not use request_id, booking_id, customer identity, raw path, or search text as labels.
+
+Field policy: allow only fields needed for investigation. Exclude passwords, authorization headers, payment credentials, customer email addresses, raw request and message bodies, database parameter values, and unsanitized query text. Filter before export, restrict telemetry access, and set retention.
+
+Synthetic-journey check
+1. Find the API event by request_id; confirm its booking_id when known.
+2. Find the API and database-client spans by trace_id; compare their timing without assuming a cause.
+3. Find the worker event by booking_id; inspect propagated context or a trace link.
+4. Check the allowed metric-label set for individual identifiers.
+5. Plant a test-only secret in the synthetic input; search emitted telemetry and confirm the secret is absent. Never use a real credential for this check.
+
+Verified course plan date: 2026-10-27

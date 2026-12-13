@@ -1,0 +1,17 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 15: Separate Identity from Authorization
+Resource: Booking permission worksheet
+Purpose: Extend the demonstrated rules to each protected booking operation and its denial tests.
+
+Complete one row per operation. Treat identities, permissions, venue assignments, booking ownership, and job assignments as trusted server-side facts; a path identifier selects a record but does not grant access.
+
+Operation | Action | Resource | Trusted condition for access | Nearby denial test
+GET /bookings/{booking_id} | booking.read | Stored booking | Customer ID matches stored customer_id | Another customer's booking ID
+GET /venues/{venue_id}/bookings/{booking_id} | booking.read | Stored booking | Operator has booking.read; operator assigned to stored venue_id; stored venue_id matches route venue_id | Booking at another venue, including one placed under the wrong route venue
+POST /bookings/{booking_id}/cancellations | booking.cancel | Stored booking | Customer owns booking, or operator has booking.cancel and is assigned to stored venue_id | Operator with booking.read only
+GET /confirmation-jobs/{job_id}/booking | confirmation.read | Assigned job and its stored booking | Service has confirmation.read; stored job names this service and booking | Valid job ID paired with another booking or service
+Add an operation | Add its action | Name its record | State its trusted condition | Change one condition so it must deny
+Add an operation | Add its action | Name its record | State its trusted condition | Change one condition so it must deny
+
+For booking reads in this example contract, use the same 404 response for a missing booking and a booking hidden from an authenticated caller. Use 401 for a caller who has not authenticated. Use 403 for an authenticated caller denied an operation when the contract does not conceal the resource. Perform the access decision before returning protected fields or changing a booking.
+
+Verified course plan date: 2026-10-27

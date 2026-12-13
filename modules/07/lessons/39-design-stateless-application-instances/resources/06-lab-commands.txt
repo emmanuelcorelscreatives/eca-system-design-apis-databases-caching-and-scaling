@@ -1,0 +1,42 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 39: Design Stateless Application Instances
+Resource: lab-commands
+Purpose: Reproduces the instance-replacement and session-revocation comparisons.
+
+Save compose.yaml, Dockerfile, requirements.txt, init.sql, and app.py in one directory named stateless-demo. Open a Bash-compatible shell in that directory with Docker Compose and curl available. This is a localhost teaching lab: its fixed secret, database password, simulated identity, HTTP cookies, and Flask development server are not a deployment configuration. Do not place sensitive information in the cookie-jar files.
+
+Start and observe PostgreSQL initialization before the first booking query:
+docker compose up --build -d
+docker compose logs postgres
+
+Start a signed session on one instance and read it on the other:
+curl -s -c signed.jar -b signed.jar -X POST http://localhost:8001/demo/signed/start
+curl -s -b signed.jar http://localhost:8002/demo/signed/who
+
+Start a Redis-backed session on one instance and read it on the other:
+curl -s -c server.jar -b server.jar -X POST http://localhost:8001/demo/server/start
+curl -s -b server.jar http://localhost:8002/demo/server/who
+
+Replace only the first application container, then read both sessions and the authoritative booking through its replacement:
+docker compose up -d --force-recreate --no-deps api_a
+curl -s -b signed.jar http://localhost:8001/demo/signed/who
+curl -s -b server.jar http://localhost:8001/demo/server/who
+curl -s http://localhost:8001/demo/booking/BK-204
+
+Compare logout with a saved copy of the signed cookie:
+cp signed.jar replay.jar
+curl -s -b signed.jar -c signed.jar -X POST http://localhost:8002/demo/signed/end
+curl -s -b replay.jar http://localhost:8001/demo/signed/who
+
+Compare logout with a saved copy of the server-side session cookie:
+cp server.jar server-replay.jar
+curl -s -b server.jar -c server.jar -X POST http://localhost:8002/demo/server/end
+curl -s -i -b server-replay.jar http://localhost:8001/demo/server/who
+
+Stop the lab while preserving the PostgreSQL volume:
+docker compose down
+
+Remove the lab's PostgreSQL volume as well only if you no longer need its data:
+docker compose down --volumes
+
+
+Verified course plan date: 2026-10-27

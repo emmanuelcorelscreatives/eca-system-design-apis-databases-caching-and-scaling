@@ -1,0 +1,15 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 34: Handle Stampedes and Hot Keys
+Resource: Cache-control selection exercise
+Purpose: Apply the lesson’s controls to booking-system content without using stale data to allocate inventory.
+
+For each case, record its acceptable age, its traffic pattern, and the control you would choose. Give one sentence explaining why.
+
+1. Public listing descriptions: Many requests arrive immediately after an entry expires. Consider per-key request coalescing; decide whether a bounded stale-while-revalidate window is acceptable.
+2. Search-result entries created at the same time: Many different keys expire together. Choose bounded expiry jitter and retain protection for individual hot misses.
+3. A public listing announced at a scheduled time: Decide whether selective, staggered prewarming is worth its origin cost.
+4. One public listing receiving heavy reads while its cache entry remains fresh: Consider response size, per-key traffic, and a short-lived local cache if the freshness rule permits it.
+5. A customer attempts to book a slot shown as free: State which authoritative inventory check decides the booking. Do not let a cached free-slot display make that decision.
+
+Check your choices: Which control limits duplicate work on one miss? Which spreads expirations across keys? Which prepares a predictable key? Which trades a bounded amount of freshness for a faster description response? Which addresses sustained reads rather than misses?
+
+Verified course plan date: 2026-10-27

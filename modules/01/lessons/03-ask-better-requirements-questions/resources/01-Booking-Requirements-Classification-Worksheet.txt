@@ -1,0 +1,91 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 3: Ask Better Requirements Questions
+Resource: Booking Requirements Classification Worksheet
+Purpose: Classify proposed booking-system behavior and record the question or action that follows from each classification.
+
+BOOKING REQUIREMENTS CLASSIFICATION WORKSHEET
+
+CLASSIFICATIONS
+
+Requirement
+Confirmed behavior or outcome the system must support.
+Action: Preserve it in the design and verify that proposed solutions satisfy it.
+
+Assumption
+An unverified belief temporarily used to continue the design.
+Action: Record how and with whom it will be validated. Update affected decisions when the answer arrives.
+
+Constraint
+An imposed limit on the solution or its delivery.
+Action: Keep proposed options within the limit without treating the constraint as proof that one particular solution is best.
+
+Deferred feature
+A valuable capability explicitly outside the current release.
+Action: Keep it out of current requirements and record when it may be reconsidered.
+
+DECISION QUESTIONS
+
+1. Who confirmed this statement?
+2. Is it describing required behavior or limiting available choices?
+3. What evidence or decision is still missing?
+4. Is the capability necessary in the first release?
+5. What validation, design, or revisit action follows from the classification?
+6. Does the sentence contain more than one claim that should be split?
+
+BLANK TABLE
+
+Proposed behavior | Question to ask | Classification | Recorded decision or action
+__________________ | _______________ | ______________ | ___________________________
+__________________ | _______________ | ______________ | ___________________________
+__________________ | _______________ | ______________ | ___________________________
+__________________ | _______________ | ______________ | ___________________________
+__________________ | _______________ | ______________ | ___________________________
+__________________ | _______________ | ______________ | ___________________________
+
+COMPLETED BOOKING EXAMPLE
+
+Proposed behavior: A fixed resource-slot can have only one valid booking owner.
+Question to ask: Can two customers ever be valid owners of the same fixed resource-slot?
+Classification: Requirement
+Recorded decision or action: Preserve one valid owner; implementation not chosen.
+
+Proposed behavior: The launch serves one geographic market.
+Question to ask: Who approved the launch geography, and what does market mean?
+Classification: Assumption
+Recorded decision or action: Confirm with the business owner before architecture approval.
+
+Proposed behavior: Cancellation behavior follows the operator-approved policy.
+Question to ask: Who may cancel, when, and what state follows?
+Classification: Requirement
+Recorded decision or action: Policy details remain open; obtain the approved rules.
+
+Proposed behavior: The first release must fit the approved launch budget.
+Question to ask: Is the budget an approved binding limit?
+Classification: Constraint
+Recorded decision or action: Keep solution options within the approved limit.
+
+Proposed behavior: Bookings may have variable lengths.
+Question to ask: Is this needed in the first release?
+Classification: Deferred feature
+Recorded decision or action: Outside the first release; reconsider after the core fixed resource-slot flow is validated.
+
+Proposed behavior: One booking may reserve capacity for a group.
+Question to ask: Is this needed in the first release?
+Classification: Deferred feature
+Recorded decision or action: Outside the first release; reconsider after the core fixed resource-slot flow is validated.
+
+Proposed behavior: Inventory may be written in multiple regions at the same time.
+Question to ask: Is this needed in the first release?
+Classification: Deferred feature
+Recorded decision or action: Outside the first release; reconsider after the core fixed resource-slot flow is validated.
+
+FINAL REVIEW
+
+- Keep one main claim in each row.
+- Require a confirmation source for every requirement.
+- Give every assumption a validation question or action.
+- State constraints as limits, not predetermined solutions.
+- Keep deferred features outside the current release.
+- Split sentences that mix different classifications.
+- Update classifications when decisions or evidence change.
+
+Verified course plan date: 2026-10-27

@@ -1,0 +1,44 @@
+[
+  {
+    "source": "modules/12/lessons/68-assemble-the-architecture-package/resources/01-architecture-package.txt",
+    "section": "CONTEXT",
+    "asset": "practice/capstone/booking-design/diagrams/context.mmd",
+    "sha256": "a484b2b498e80dfa37a4d42b82ca3e95222243b6d970ccd7e219f3f36d3a1ed5"
+  },
+  {
+    "source": "modules/12/lessons/68-assemble-the-architecture-package/resources/01-architecture-package.txt",
+    "section": "COMPONENTS",
+    "asset": "practice/capstone/booking-design/diagrams/components.mmd",
+    "sha256": "82870f8140a716752222cb9310136633f5e6a9f6db35015c4d6851930cdd7100"
+  },
+  {
+    "source": "modules/12/lessons/68-assemble-the-architecture-package/resources/01-architecture-package.txt",
+    "section": "DEPLOYMENT",
+    "asset": "practice/capstone/booking-design/diagrams/deployment.mmd",
+    "sha256": "a42e6e2e79e530d3116cab382c317dc0738bbe5860dc3d5bdacad24e23a774a0"
+  },
+  {
+    "source": "modules/12/lessons/68-assemble-the-architecture-package/resources/01-architecture-package.txt",
+    "section": "SUCCESSFUL BOOKING",
+    "asset": "practice/capstone/booking-design/diagrams/successful-booking.mmd",
+    "sha256": "6cc2c5bd3b3208787ac108c9ccae530f8b71bc379772fc4386681c37febbf1fd"
+  },
+  {
+    "source": "modules/12/lessons/68-assemble-the-architecture-package/resources/01-architecture-package.txt",
+    "section": "COMPETING CUSTOMERS",
+    "asset": "practice/capstone/booking-design/diagrams/competing-customers.mmd",
+    "sha256": "09e8c5de49533e4e1ff008d77ff668416d815a3b73894d701c3c569de2392770"
+  },
+  {
+    "source": "modules/12/lessons/68-assemble-the-architecture-package/resources/01-architecture-package.txt",
+    "section": "PAYMENT UNCERTAINTY",
+    "asset": "practice/capstone/booking-design/diagrams/payment-uncertainty.mmd",
+    "sha256": "98794d6792d8015f5a50ae3f3ea703849658b2712cdb228427ab4b4a0f43b052"
+  },
+  {
+    "source": "modules/12/lessons/68-assemble-the-architecture-package/resources/01-architecture-package.txt",
+    "section": "EVENT RECOVERY",
+    "asset": "practice/capstone/booking-design/diagrams/event-recovery.mmd",
+    "sha256": "74f64f5e35e24694e7633b35121b357362cfab7ed875954eb6c5a2469c741700"
+  }
+]

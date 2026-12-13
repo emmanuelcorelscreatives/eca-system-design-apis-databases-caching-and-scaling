@@ -1,0 +1,7 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 34: Handle Stampedes and Hot Keys
+Resource: Backstage source record
+Purpose: Production-only factual grounding; not narration or an on-screen resource.
+
+Request collapsing and cache-key scope: ([docs.aws.amazon.com](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/RequestAndResponseBehaviorS3Origin.html?utm_source=openai)). Stampedes, coalescing, expiry jitter, and refresh-ahead: ([redis.io](https://redis.io/blog/cache-layer-architecture-guide/?utm_source=openai)). Stale-while-revalidate semantics and limits: ([rfc-editor.org](https://www.rfc-editor.org/info/rfc5861/?utm_source=openai)). Visual Studio Code integrated terminal menu: ([code.visualstudio.com](https://code.visualstudio.com/docs/terminal/basics?utm_source=openai)). Python thread coordination primitives: ([docs.python.org](https://docs.python.org/3/library/threading.html?utm_source=openai)).
+
+Verified course plan date: 2026-10-27

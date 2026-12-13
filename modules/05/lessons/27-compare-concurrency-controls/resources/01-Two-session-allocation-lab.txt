@@ -1,0 +1,63 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 27: Compare Concurrency Controls
+Resource: Two-session allocation lab
+Purpose: Run the four allocation controls against one shared PostgreSQL practice database and compare how each reports a winning claim.
+
+Use a disposable PostgreSQL database. If needed, create it with `createdb booking_lab`. Open two terminals and run `psql -d booking_lab` in each. Run setup in session A only. Do not use temporary tables: both sessions need the same rows. Run each reset only after the preceding transactions have ended.
+
+SETUP — session A:
+CREATE TABLE demo_slots (
+  slot_id bigint PRIMARY KEY,
+  owner_id text,
+  version bigint NOT NULL DEFAULT 0
+);
+INSERT INTO demo_slots (slot_id) VALUES (101), (102);
+
+ROW LOCK — execute in the stated order:
+A: BEGIN;
+A: SELECT slot_id, owner_id, version FROM demo_slots WHERE slot_id = 101 FOR UPDATE;
+B: BEGIN;
+B: SELECT slot_id, owner_id, version FROM demo_slots WHERE slot_id = 101 FOR UPDATE;
+B's select waits while A holds the lock.
+A: UPDATE demo_slots SET owner_id = 'A', version = version + 1 WHERE slot_id = 101 AND owner_id IS NULL RETURNING slot_id, owner_id, version;
+A: COMMIT;
+B's select can now finish. Inspect the returned owner before making any write.
+B: ROLLBACK;
+
+CONDITIONAL UPDATE — start only after both prior transactions end:
+A: UPDATE demo_slots SET owner_id = NULL, version = 0 WHERE slot_id = 101;
+A: BEGIN;
+A: UPDATE demo_slots SET owner_id = 'A', version = version + 1 WHERE slot_id = 101 AND owner_id IS NULL RETURNING slot_id, owner_id, version;
+B: UPDATE demo_slots SET owner_id = 'B', version = version + 1 WHERE slot_id = 101 AND owner_id IS NULL RETURNING slot_id, owner_id, version;
+While A remains uncommitted, B waits.
+A: COMMIT;
+Inspect B's actual returned-row count. A returned row identifies a changed allocation; no returned row means this statement made no allocation. If A rolls back instead of committing, B may win.
+
+VERSION CHECK — run the reset after the conditional-update attempt completes:
+A: UPDATE demo_slots SET owner_id = NULL, version = 0 WHERE slot_id = 101;
+A and B: SELECT slot_id, owner_id, version FROM demo_slots WHERE slot_id = 101;
+A: UPDATE demo_slots SET owner_id = 'A', version = version + 1 WHERE slot_id = 101 AND owner_id IS NULL AND version = 0 RETURNING slot_id, owner_id, version;
+B: UPDATE demo_slots SET owner_id = 'B', version = version + 1 WHERE slot_id = 101 AND owner_id IS NULL AND version = 0 RETURNING slot_id, owner_id, version;
+Inspect returned rows. In an application, substitute the version actually read; do not hard-code zero.
+
+PRIMARY-KEY CLAIM — create the shared table once in A:
+A: CREATE TABLE demo_claims (slot_id bigint PRIMARY KEY, owner_id text NOT NULL);
+A: BEGIN;
+A: INSERT INTO demo_claims (slot_id, owner_id) VALUES (101, 'A') ON CONFLICT (slot_id) DO NOTHING RETURNING slot_id, owner_id;
+B: INSERT INTO demo_claims (slot_id, owner_id) VALUES (101, 'B') ON CONFLICT (slot_id) DO NOTHING RETURNING slot_id, owner_id;
+While A remains uncommitted, B may wait for A's outcome.
+A: COMMIT;
+Inspect B's returned rows. A skipped insert is an allocation loss, not permission to update the existing owner. To test the alternative outcome, start with an empty claims table, repeat the sequence, and use ROLLBACK in A instead.
+
+ORDERED LOCK EXAMPLE — after all prior transactions end:
+BEGIN;
+SELECT slot_id, owner_id FROM demo_slots WHERE slot_id IN (101, 102) ORDER BY slot_id FOR UPDATE;
+ROLLBACK;
+Every allocation path that locks these two slots should use the same order.
+
+APPLICATION DECISION RULE: Report an allocation win only when the guarded update or insert changes a row and its transaction commits. After a deadlock or serialization failure, roll back and retry the entire allocation decision from fresh reads, with a bounded attempt count. Do not automatically retry a genuine already-claimed outcome. Keep remote calls outside the open allocation transaction.
+
+OPTIONAL CLEANUP — only in this disposable practice database:
+DROP TABLE demo_claims;
+DROP TABLE demo_slots;
+
+Verified course plan date: 2026-10-27

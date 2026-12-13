@@ -1,0 +1,29 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 26: Expose the Check-Then-Write Race
+Resource: Check-then-write race trace
+Purpose: Reproduce the demonstrated ordering and identify the decision made from an earlier read.
+
+Use a fresh working folder and a SQLite command-line tool. Open two terminals in that same folder.
+
+Terminal A:
+sqlite3 booking_race_demo_26.db
+CREATE TABLE bookings (slot_id TEXT NOT NULL, customer_id TEXT NOT NULL);
+SELECT COUNT(*) FROM bookings WHERE slot_id = 'slot-42';
+
+Pause A. Terminal B:
+sqlite3 booking_race_demo_26.db
+SELECT COUNT(*) FROM bookings WHERE slot_id = 'slot-42';
+
+Return to terminal A:
+INSERT INTO bookings (slot_id, customer_id) VALUES ('slot-42', 'customer-a');
+
+Return to terminal B without repeating its count:
+INSERT INTO bookings (slot_id, customer_id) VALUES ('slot-42', 'customer-b');
+
+Inspect the records in either terminal:
+SELECT slot_id, customer_id FROM bookings WHERE slot_id = 'slot-42' ORDER BY customer_id;
+
+Trace to complete: A reads __; B reads __; A writes __; B writes __. At which step does B rely on an earlier observation? Why can both original counts be accurate even though the final state breaks the one-owner rule?
+
+Check your trace: Both counts are zero because neither insert has happened. B relies on its zero after A has inserted. The scratch table has no rule rejecting a second row for the same slot, so the final query lists both customers. The exercise demonstrates an unsafe check-then-write sequence, not a production booking schema.
+
+Verified course plan date: 2026-10-27

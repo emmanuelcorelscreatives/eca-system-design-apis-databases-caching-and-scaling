@@ -1,0 +1,161 @@
+{
+  "sourcePlanDate": "2026-10-27",
+  "lessons": [
+    {
+      "number": 39,
+      "savedLessonId": "section-07-lesson-03",
+      "title": "Design Stateless Application Instances",
+      "objective": "Specify where durable state and session information live when instances are replaced.",
+      "lessonPage": "modules/07/lessons/39-design-stateless-application-instances/README.md",
+      "sources": [
+        {
+          "path": "modules/07/lessons/39-design-stateless-application-instances/resources/01-compose.yaml",
+          "sha256": "1b0eb456db15643713637fb40826e436077eed41085be4a447173c656959880f"
+        },
+        {
+          "path": "modules/07/lessons/39-design-stateless-application-instances/resources/02-Dockerfile.txt",
+          "sha256": "6058e8125beede56d879deb6fb3e4989c936c9a1744b8865446c08b76d58e631"
+        },
+        {
+          "path": "modules/07/lessons/39-design-stateless-application-instances/resources/03-requirements.txt",
+          "sha256": "76ac4958098ed225a4d5517e159d6dba640286f063554921fb7325413837339c"
+        },
+        {
+          "path": "modules/07/lessons/39-design-stateless-application-instances/resources/04-init.sql",
+          "sha256": "7fef418288a8a474af48a55bc9a8d2e88e92395aff4671194d6b60f32dd356c9"
+        },
+        {
+          "path": "modules/07/lessons/39-design-stateless-application-instances/resources/05-app.py",
+          "sha256": "b42c0551c173b50d64f8b21c56108ccf6918674ec608173755dd42ce84c375e8"
+        },
+        {
+          "path": "modules/07/lessons/39-design-stateless-application-instances/resources/06-lab-commands.txt",
+          "sha256": "309aeff9f95cc0c8d8a4cfe26011f07f363884990217a03c26b6761373662adf"
+        }
+      ],
+      "inputs": {
+        "seedBooking": [
+          "BK-204",
+          "customer-17",
+          "confirmed"
+        ],
+        "serverSessionTtlSeconds": 900
+      },
+      "offlineExpectedEvidence": [
+        "seed remains one row after two executions in SQLite memory",
+        "AST: signed_session HttpOnly and SameSite Lax; demo_sid path /",
+        "AST: booking lookup uses a bound parameter; no identity/owner check in that function"
+      ],
+      "unrunIntegration": [
+        "Flask signing and cookie lifecycle",
+        "Redis expiry and deletion",
+        "PostgreSQL persistence and authorization design"
+      ]
+    },
+    {
+      "number": 44,
+      "savedLessonId": "section-08-lesson-02",
+      "title": "Queue and Event Design",
+      "objective": "Define a versioned message contract with producer, consumer, correlation ID and owner.",
+      "lessonPage": "modules/08/lessons/44-queue-and-event-design/README.md",
+      "sources": [
+        {
+          "path": "modules/08/lessons/44-queue-and-event-design/resources/01-routing.txt",
+          "sha256": "31a4ec2d0d102ceb6746ecf80d04c8db1b0d5c0292562190e7ff101e54d7c1ae"
+        },
+        {
+          "path": "modules/08/lessons/44-queue-and-event-design/resources/02-booking.confirmed.v1.json",
+          "sha256": "12cdd1eef264716b5a2350a32e3ca01b0354ab3892ccbb441695394584adbb37"
+        },
+        {
+          "path": "modules/08/lessons/44-queue-and-event-design/resources/03-message-contract.txt",
+          "sha256": "e287d77dc5efb9a9a6c3b029fea3b19c203beeee92c4fd03402bcdc24a4011ee"
+        }
+      ],
+      "inputs": {
+        "eventId": "evt-1042",
+        "bookingId": "b-420",
+        "eventType": "booking.confirmed.v1"
+      },
+      "offlineExpectedEvidence": [
+        "pinned and additive optional envelope valid in narrow fixture validator",
+        "seven malformed or incompatible variants rejected"
+      ],
+      "unrunIntegration": [
+        "broker fanout/bindings",
+        "publisher confirms and consumer acknowledgement",
+        "producer authenticity and booking referential integrity"
+      ]
+    },
+    {
+      "number": 57,
+      "savedLessonId": "section-10-lesson-03",
+      "title": "Build Actionable Alerts",
+      "objective": "Define alerts with thresholds, an owner and a first diagnostic action.",
+      "lessonPage": "modules/10/lessons/57-build-actionable-alerts/README.md",
+      "sources": [
+        {
+          "path": "modules/10/lessons/57-build-actionable-alerts/resources/01-alerts.yml",
+          "sha256": "7d1dd92b101dd7c58b9d657f5ef4456f198ea63fcea37fc8301379837ee948cb"
+        },
+        {
+          "path": "modules/10/lessons/57-build-actionable-alerts/resources/02-alerts.test.yml",
+          "sha256": "cf91ed40e2c4cf1252b5fa4725ee57c367197f6ce144ecf682db23f8eddbce25"
+        },
+        {
+          "path": "modules/10/lessons/57-build-actionable-alerts/resources/03-alert-policy-worksheet.txt",
+          "sha256": "01c3353b16708ae77c80bccde6ade26b47421fdf3ca3e204fdeb13f2165b58e3"
+        }
+      ],
+      "inputs": {
+        "ratioExclusiveMinimum": 0.05,
+        "attemptsInclusiveMinimum": 100,
+        "holdMinutes": 5
+      },
+      "offlineExpectedEvidence": [
+        "pinned fixture pending at minute 8 and firing at 9",
+        "four threshold/reset timelines match expected lists"
+      ],
+      "unrunIntegration": [
+        "independent promtool rule execution",
+        "missing-series and stale-sample semantics",
+        "notification destination delivery"
+      ]
+    },
+    {
+      "number": 58,
+      "savedLessonId": "section-10-lesson-04",
+      "title": "Design Load and Failure Tests",
+      "objective": "Specify realistic workload and fault scenarios with measurable pass conditions.",
+      "lessonPage": "modules/10/lessons/58-design-load-and-failure-tests/README.md",
+      "sources": [
+        {
+          "path": "modules/10/lessons/58-design-load-and-failure-tests/resources/01-booking-test-plan.md",
+          "sha256": "5a2e56b6fcd56a659d6de7745ff8b4be476095420c4ae512e4f92fe318911d2b"
+        },
+        {
+          "path": "modules/10/lessons/58-design-load-and-failure-tests/resources/02-booking-load.js.txt",
+          "sha256": "c690a592d32f6031e3629c3fc6fb8babf6f3c3fa0e1dbe5b499707b1ef8c6848"
+        }
+      ],
+      "inputs": {
+        "listingIdsMinimum": 100,
+        "slotIdsMinimum": 5000,
+        "plannedIterations": [
+          28800,
+          14400,
+          3840
+        ]
+      },
+      "offlineExpectedEvidence": [
+        "mock preserves distinct hold ID correlation",
+        "nested envelope throws; 202 booking fails confirmed check; 409 hold causes no booking"
+      ],
+      "unrunIntegration": [
+        "k6 runtime and seeded fixture validity",
+        "phase-specific latency and achieved arrival rate",
+        "authoritative booking/payment effects and separate controlled fault scenarios"
+      ]
+    }
+  ]
+}

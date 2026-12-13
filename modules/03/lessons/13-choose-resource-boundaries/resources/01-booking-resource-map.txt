@@ -1,0 +1,39 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 13: Choose Resource Boundaries
+Resource: booking-resource-map.txt
+Purpose: Completed example of resource boundaries for the booking journey, with a reusable boundary check.
+
+browse -> choose slot -> hold -> booking -> cancellation
+
+listing: an offer
+slot: one bookable time for a listing
+hold: a temporary claim on a slot
+booking: a lasting reservation
+cancellation: a recorded cancellation of a booking
+
+GET /listings
+GET /listings/{listingId}
+GET /listings/{listingId}/slots
+GET /listings/{listingId}/slots/{slotId}
+POST /holds
+GET /holds/{holdId}
+POST /bookings
+GET /bookings
+GET /bookings/{bookingId}
+POST /bookings/{bookingId}/cancellations
+GET /bookings/{bookingId}/cancellations/{cancellationId}
+
+A slot belongs to a listing. A hold concerns a slot but has its own short address. A booking keeps its own address after the hold stage. A cancellation belongs to a booking; this example permits at most one accepted cancellation per booking. Cancelling does not erase the booking.
+
+REST: resource paths and HTTP methods
+RPC: ListListings, HoldSlot, CreateBooking, CancelBooking
+GraphQL: query listings and slots; mutate holds, bookings, cancellations
+Choice for this journey: resource paths
+
+Boundary check for another journey:
+1. Name the thing the client wants to find or change.
+2. Give an identifiable thing a clear item path; give a browsable group a collection path.
+3. Nest a path when the parent relationship helps identify its meaning.
+4. Keep internal steps and screen-button names out of resource paths.
+5. Check that each path has one consistent meaning throughout the journey.
+
+Verified course plan date: 2026-10-27

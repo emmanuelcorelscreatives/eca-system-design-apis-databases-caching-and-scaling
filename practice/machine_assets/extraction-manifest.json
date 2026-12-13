@@ -1,0 +1,77 @@
+{
+  "sourcePlanDate": "2026-10-27",
+  "entries": [
+    {
+      "lesson": 39,
+      "source": "modules/07/lessons/39-design-stateless-application-instances/resources/01-compose.yaml",
+      "sourceSha256": "1b0eb456db15643713637fb40826e436077eed41085be4a447173c656959880f",
+      "mode": "wrapper stripped",
+      "asset": "modules/07/lessons/39-design-stateless-application-instances/practice/compose.yaml",
+      "assetSha256": "e5e77cee260021fc2451c97dbf63babf469f3f9f401ef77c8a6a65644bb0af2b"
+    },
+    {
+      "lesson": 39,
+      "source": "modules/07/lessons/39-design-stateless-application-instances/resources/02-Dockerfile.txt",
+      "sourceSha256": "6058e8125beede56d879deb6fb3e4989c936c9a1744b8865446c08b76d58e631",
+      "mode": "wrapper stripped",
+      "asset": "modules/07/lessons/39-design-stateless-application-instances/practice/Dockerfile",
+      "assetSha256": "cd753c0b83d44bd456e672993933f3d0a6c58303dde0b2f11055ff662d1934af"
+    },
+    {
+      "lesson": 39,
+      "source": "modules/07/lessons/39-design-stateless-application-instances/resources/03-requirements.txt",
+      "sourceSha256": "76ac4958098ed225a4d5517e159d6dba640286f063554921fb7325413837339c",
+      "mode": "wrapper stripped",
+      "asset": "modules/07/lessons/39-design-stateless-application-instances/practice/requirements.txt",
+      "assetSha256": "5e127d582128115887043b201a1ae5735c713e0bf6d0b12d7eba786c99ba9e27"
+    },
+    {
+      "lesson": 39,
+      "source": "modules/07/lessons/39-design-stateless-application-instances/resources/04-init.sql",
+      "sourceSha256": "7fef418288a8a474af48a55bc9a8d2e88e92395aff4671194d6b60f32dd356c9",
+      "mode": "wrapper stripped",
+      "asset": "modules/07/lessons/39-design-stateless-application-instances/practice/init.sql",
+      "assetSha256": "c2ec75fe00895b925494c11f1ca0f3215e8ba926ed418f63346e8899391f54a2"
+    },
+    {
+      "lesson": 39,
+      "source": "modules/07/lessons/39-design-stateless-application-instances/resources/05-app.py",
+      "sourceSha256": "b42c0551c173b50d64f8b21c56108ccf6918674ec608173755dd42ce84c375e8",
+      "mode": "wrapper stripped",
+      "asset": "modules/07/lessons/39-design-stateless-application-instances/practice/app.py",
+      "assetSha256": "d952fc15b2cf9956f65704cdf838fa353e8e40fcb1f4d1d6dd9130211de9213a"
+    },
+    {
+      "lesson": 44,
+      "source": "modules/08/lessons/44-queue-and-event-design/resources/02-booking.confirmed.v1.json",
+      "sourceSha256": "12cdd1eef264716b5a2350a32e3ca01b0354ab3892ccbb441695394584adbb37",
+      "mode": "wrapper stripped",
+      "asset": "modules/08/lessons/44-queue-and-event-design/practice/booking.confirmed.v1.json",
+      "assetSha256": "ce866b51d3df3c8a5891361efb23b43dcaea9f1b8a179d6a2991c8eba3e00ddd"
+    },
+    {
+      "lesson": 57,
+      "source": "modules/10/lessons/57-build-actionable-alerts/resources/01-alerts.yml",
+      "sourceSha256": "7d1dd92b101dd7c58b9d657f5ef4456f198ea63fcea37fc8301379837ee948cb",
+      "mode": "wrapper stripped",
+      "asset": "modules/10/lessons/57-build-actionable-alerts/practice/alerts.yml",
+      "assetSha256": "a02f345004c7e8e4bb2487206dcf350df98edfe556281b3c514514065cc4757e"
+    },
+    {
+      "lesson": 57,
+      "source": "modules/10/lessons/57-build-actionable-alerts/resources/02-alerts.test.yml",
+      "sourceSha256": "cf91ed40e2c4cf1252b5fa4725ee57c367197f6ce144ecf682db23f8eddbce25",
+      "mode": "wrapper stripped",
+      "asset": "modules/10/lessons/57-build-actionable-alerts/practice/alerts.test.yml",
+      "assetSha256": "4dbdadfe4afef71d01a6f9203a6e6a84984a0b0286395bfe6ab864a039e18198"
+    },
+    {
+      "lesson": 58,
+      "source": "modules/10/lessons/58-design-load-and-failure-tests/resources/02-booking-load.js.txt",
+      "sourceSha256": "c690a592d32f6031e3629c3fc6fb8babf6f3c3fa0e1dbe5b499707b1ef8c6848",
+      "mode": "loopback-guarded adaptation",
+      "asset": "modules/10/lessons/58-design-load-and-failure-tests/practice/booking-load.js",
+      "assetSha256": "625b2445a17bafd466158c78f34a94443e57dfbb01bbb321855e52656acf20a8"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 16: Design Idempotent Booking Requests
+Resource: booking-idempotency.txt
+Purpose: A worked booking-request contract and four-case check learners can adapt to their own design.
+
+WORKED EXAMPLE — proposed contract, not live API output
+
+Request
+POST /v1/bookings
+Authenticated customer: cust_7
+Idempotency-Key: f2b769f4-86d1-4a11-8e1b-0d0c849dd245
+Body: {"holdId":"hold_41"}
+
+Client rule
+Generate a sufficiently unique key for each intended create. Keep the same key and payload across retries of that intention. Use a new key for a genuinely new intention. Do not derive the key from holdId.
+
+Server lookup and comparison
+Authenticate and authorize before looking up a stored response.
+Lookup scope: (customerId, operation, idempotencyKey).
+Operation in this example: POST /v1/bookings.
+Fingerprint the outcome-relevant request fields using a consistent representation: authenticated customerId, operation, holdId. Compare fingerprints before replaying an outcome. Document and include any additional outcome-relevant fields if the request contract gains them.
+
+Persisted record
+customerId | operation | key | fingerprint | state | outcome | completedAt | expiresAt
+State: IN_PROGRESS or COMPLETED.
+Outcome: response status, body, and information needed to identify the created booking, including Location when applicable.
+Enforce a unique claim on (customerId, operation, key) in shared durable storage.
+
+First request
+Validate the caller and basic request shape. Atomically claim the key as IN_PROGRESS with its fingerprint. Only the winner proceeds for this intention. Make the booking record and its COMPLETED outcome consistent as one durable operation. Illustrative success: 201, Location: /v1/bookings/booking_91, body: {"bookingId":"booking_91"}.
+
+Decision cases
+1. Same scope and fingerprint, COMPLETED: return the recorded logical result; do not create again.
+2. Same scope and fingerprint, IN_PROGRESS: return temporary 409 REQUEST_IN_PROGRESS with Retry-After: 2. Client waits and retries with the same key and payload. Do not store this temporary 409 as the booking outcome.
+3. Same scope and key, different fingerprint: return 409 IDEMPOTENCY_KEY_REUSED; do not create for the changed request.
+4. New key: treat as a new intention, even if the payload matches an earlier request.
+
+Outcome and recovery rules
+Persist a definite business outcome for replay. Reject malformed requests before execution without claiming the key. If processing becomes uncertain after IN_PROGRESS, reconcile against durable booking/outcome information associated with the key before permitting recovery. A temporary claim expiring does not by itself prove no booking was created. If the record store is unavailable, fail temporarily rather than create without protection.
+
+Retention
+Keep COMPLETED records for 24 hours in this example. Matching retries within that window replay the recorded outcome. After expiry, the key may be treated as new. Clients should not blindly retry a create beyond the stated window; inspect a known booking when an older outcome remains uncertain.
+
+Self-check
+For each of the four decision cases, identify the response, whether booking creation runs, and which persisted state justifies the decision.
+
+Verified course plan date: 2026-10-27

@@ -1,0 +1,31 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 65: Build a Weighted Decision Matrix
+Resource: Decision Matrix Review Checklist
+Purpose: Helps reviewers check that the result is transparent, reproducible, and tested against disputed priorities.
+
+BEFORE SCORING
+[ ] Both alternatives describe complete designs at the same level of detail.
+[ ] Each criterion has one clear meaning.
+[ ] Criteria do not intentionally count the same benefit twice.
+[ ] The scoring scale is defined before scores are assigned.
+[ ] The initial weights are agreed before totals are viewed.
+[ ] Weights sum to 100%.
+
+WHILE SCORING
+[ ] Both designs use the same scoring scale.
+[ ] Every score has a short evidence statement or explicit assumption.
+[ ] Scores describe the documented designs rather than hoped-for future improvements.
+[ ] Cost uses a defined evaluation period and includes operational labor.
+[ ] Team capability measures execution risk rather than counting salary twice.
+
+SENSITIVITY CHECK
+[ ] Duplicate the base scenario instead of overwriting it.
+[ ] Change only the disputed weights during the weight test.
+[ ] Confirm that the revised weights still sum to 100%.
+[ ] Compare both the winner and the size of the margin.
+[ ] Identify the assumptions most capable of reversing the recommendation.
+[ ] If a score is disputed, test it separately from the weight dispute.
+
+RECOMMENDATION TEMPLATE
+Under the base weights, [DESIGN] scores [TOTAL] compared with [TOTAL] for [OTHER DESIGN]. Under the [SCENARIO NAME] sensitivity scenario, it scores [TOTAL] compared with [TOTAL]. The recommendation [DOES OR DOES NOT] change. The most important assumptions are [ASSUMPTION], [ASSUMPTION], and [ASSUMPTION].
+
+Verified course plan date: 2026-10-27

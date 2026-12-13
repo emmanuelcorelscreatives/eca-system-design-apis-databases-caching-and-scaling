@@ -1,0 +1,29 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 54: Workshop: Handle Payment Uncertainty
+Resource: Payment uncertainty workshop worksheet
+Purpose: A reusable matrix and three-trace exercise for the roughly one-hour assignment.
+
+Save as payment-failure-review.md.
+
+Exercise case: B-104 is a $50 booking for one fixed slot. Its persisted starting state is payment_pending. Keep the booking ID, payment-attempt ID, and provider payment reference linked. No new payment attempt while the existing attempt is unresolved.
+
+Suggested work blocks: 10 minutes to establish the case and ownership; 15 minutes to complete the matrix; 20 minutes to trace the three failures; 10 minutes to test variations; 5 minutes to review unresolved branches.
+
+| Failure | Detection | Client response | Retry policy | Owner | Recovery action | Data risk |
+| --- | --- | --- | --- | --- | --- | --- |
+| Payment timeout |  |  |  |  |  |  |
+| Delayed callback |  |  |  |  |  |  |
+| Database outage |  |  |  |  |  |  |
+
+For each trace, record the ordered observation, persisted booking state, provider evidence, customer-visible response, next owner action, and evidence required to close the case.
+
+Trace A — timeout: attempt recorded → provider request → timeout → customer checks B-104 → provider lookup → booking decision. Branch on succeeded, definitive failure, and processing.
+
+Trace B — delayed callback: request completes without a known outcome → success callback arrives late → duplicate callback arrives → hold has or has not expired → booking decision. Check authoritative slot ownership before confirming.
+
+Trace C — database outage: B-104 pending → provider succeeds → callback arrives while database is unavailable → delivery retried → database recovers → read booking and provider payment → apply one transition. Add a separate branch for a connection lost during commit.
+
+Variation checks: A provider result of processing stays pending. Two deliveries of one success event cause one business transition. An absent booking record after recovery triggers a provider-payment check before any replacement attempt.
+
+Completion check: Every row names a detectable signal, a truthful customer response, allowed and forbidden retries, a next-action owner, a concrete recovery step, and a data risk. Every unresolved branch retains an identifier and a way to reach a decision.
+
+Verified course plan date: 2026-10-27

@@ -1,0 +1,16 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 8: Model Concurrency and Burst Demand
+Resource: Concurrency and hot-slot worksheet
+Purpose: Recreate the two calculations in Google Sheets and replace the assumptions with your own values.
+
+Enter these values and formulas in a blank spreadsheet:
+A1: Browse requests per second | B1: 231.5
+A2: Mean browse response seconds | B2: 0.2
+A3: Average in-flight browse requests | B3: =B1*B2
+A5: Simultaneous attempts on one slot | B5: 200
+A6: Available slots | B6: 1
+A7: Maximum owners | B7: =MIN(B5,B6)
+A8: Attempts without slot | B8: =B5-B7
+
+With the example inputs, the calculated cells are B3: 46.3, B7: 1, and B8: 199. Interpret B3 as a time average only for a stable period using a matched arrival rate and mean response time. Interpret B5 as a separate simultaneous-burst assumption, not a per-second rate. The B8 interpretation assumes one indivisible slot, valid competing attempts, and no cancellation.
+
+Verified course plan date: 2026-10-27

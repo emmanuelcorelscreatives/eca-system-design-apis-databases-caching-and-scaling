@@ -1,0 +1,24 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 53: Backups and Disaster Recovery
+Resource: Timed recovery drill record
+Purpose: Measure a production-scale restore against the booking system’s recovery goals.
+
+Recovery goals: recoverable-state gap ≤ 5 minutes; working-booking-service gap ≤ 60 minutes.
+
+Incident scenario and affected data: __________
+Restore environment and protected backup location: __________
+Simulated incident start time: __________
+Latest committed booking time or identifier before incident: __________
+Latest usable recovery point and evidence: __________
+Recoverable-state gap: __________
+Restore start and completion times: __________
+Schema, row-count, booking, and hold checks with evidence: __________
+Single-owner-per-slot check and evidence: __________
+Application connection and test-booking result: __________
+External payment comparison and handling of differences: __________
+Time a verified booking path works again: __________
+Working-service gap: __________
+Restore logs and query results stored at: __________
+Decision and person authorizing return to writes: __________
+Pass only when both time limits and every data and booking check are met. Otherwise record the failing step, the change needed, and a date for another drill.
+
+Verified course plan date: 2026-10-27

@@ -1,0 +1,18 @@
+sequenceDiagram
+    actor A as Customer A
+    actor B as Customer B
+    participant API as Booking API
+    participant Booking as Booking Module
+    participant DB as Booking DB
+    A->>API: Request hold for slot S
+    B->>API: Request hold for slot S
+    API->>Booking: Claim S for A
+    Booking->>DB: Conditional claim and hold for A
+    DB-->>Booking: Committed for A
+    Booking-->>API: A has hold
+    API-->>A: Hold accepted
+    API->>Booking: Claim S for B
+    Booking->>DB: Conditional claim and hold for B
+    DB-->>Booking: Claim rejected; S has an owner
+    Booking-->>API: Conflict
+    API-->>B: Conflict; no hold

@@ -1,0 +1,43 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 39: Design Stateless Application Instances
+Resource: compose.yaml
+Purpose: Runs two replaceable application instances with a shared PostgreSQL database and Redis session store.
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: booking
+      POSTGRES_PASSWORD: demo-password
+      POSTGRES_DB: booking
+    volumes:
+      - booking_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+  redis:
+    image: redis:7.4-alpine
+  api_a:
+    build: .
+    environment:
+      SECRET_KEY: local-lab-key-change-before-deployment
+      DATABASE_URL: postgresql://booking:demo-password@postgres:5432/booking
+      REDIS_HOST: redis
+    ports:
+      - '127.0.0.1:8001:5000'
+    depends_on:
+      - postgres
+      - redis
+  api_b:
+    build: .
+    environment:
+      SECRET_KEY: local-lab-key-change-before-deployment
+      DATABASE_URL: postgresql://booking:demo-password@postgres:5432/booking
+      REDIS_HOST: redis
+    ports:
+      - '127.0.0.1:8002:5000'
+    depends_on:
+      - postgres
+      - redis
+volumes:
+  booking_data:
+
+
+Verified course plan date: 2026-10-27

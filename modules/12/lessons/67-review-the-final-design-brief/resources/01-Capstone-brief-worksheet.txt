@@ -1,0 +1,43 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 67: Review the Final Design Brief
+Resource: Capstone brief worksheet
+Purpose: A reusable one-page contract for the final booking-system design.
+
+# Booking system capstone brief
+Version: v1
+
+Purpose: Customers browse fixed slots, hold one, and confirm after approved payment.
+
+Journeys and owners:
+- Customer: browse, request a hold, submit confirmation, view or cancel a booking.
+- Operator: create and manage future slots.
+- Payment provider: report the outcome of a payment attempt.
+- Booking system: decide slot ownership and record the booking.
+
+Inventory contract:
+- Operators create fixed, non-overlapping slots for each resource; each slot has one unit of inventory.
+- A slot has at most one active owner: one unexpired hold or one confirmed booking.
+- A hold lasts five minutes from the booking system's authoritative clock; it cannot be renewed.
+- Expiry releases an unconfirmed slot. Payment approval alone does not grant ownership after expiry.
+- Inventory writes have one active write region in the baseline.
+
+Acceptance targets (proposed targets, not observed results):
+1. At 150 browse requests per second for 30 minutes, at least 95% finish within 400 milliseconds.
+2. At 25 hold attempts per second for 30 minutes, at least 95% finish within 600 milliseconds. Repeat with 80 additional attempts per second aimed at one slot for 30 seconds; report conflicts separately from errors.
+3. Across concurrent attempts, no fixed slot ever has two active owners.
+4. Over a rolling seven days, at least 99.9% of eligible confirmations become visible within 30 seconds. Eligible means the hold is valid when an approved payment outcome reaches the booking system.
+5. Over a rolling 30 days, external checks of browse and hold endpoints succeed at least 99.9% of the time; count unexpected server failures and timeouts as failures, not valid slot conflicts.
+
+Workload planning inputs, requests per second:
+                  Browse  Holds  Confirmations  Background
+Average               30      3              1           2
+Planned peak         150     25             10          12
+Tenfold peak        1500    250            100         120
+Hot-slot event: add 80 hold attempts per second against one slot for 30 seconds; planned-peak total holds become 105 per second. At tenfold peak with the same added burst, total holds become 330 per second. Keep average, peak, growth, and hot-slot cases separate.
+
+Exclusions: Variable-capacity inventory, overlapping or user-defined slots, hold renewal, waitlists, rescheduling, simultaneous inventory writes in multiple regions, and a promise that a browse result reserves inventory.
+
+Open implementation choices: Hosting products, internal component boundaries, and payment-provider integration details may be selected later without changing this contract.
+
+Freeze check: Every target names its workload and measurement window; conflicts are not mistaken for errors; the slot rule matches the hold rule; and no diagram or estimate silently introduces an excluded feature. If a proposed change alters one of those statements, revise the version before using the new contract.
+
+Verified course plan date: 2026-10-27

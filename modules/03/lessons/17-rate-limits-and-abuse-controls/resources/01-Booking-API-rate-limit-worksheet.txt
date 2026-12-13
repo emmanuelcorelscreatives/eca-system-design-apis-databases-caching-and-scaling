@@ -1,0 +1,14 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 17: Rate Limits and Abuse Controls
+Resource: Booking API rate-limit worksheet
+Purpose: Adapt the demonstrated policy to a booking API and specify what clients do when a limit applies.
+
+Draft policy to adapt:
+GET /v1/listings — signed-in: 30 requests per rolling 60 seconds per account; anonymous: 10 requests per rolling 60 seconds per client network address. Maximum page size: 25. Maximum date range: 31 days.
+POST /v1/holds — account required; three new attempts per rolling 60 seconds per account AND two new attempts per rolling 10 minutes per account and slot.
+Limited request — return HTTP 429 with a Retry-After value calculated for the applicable rule and a short, consistent problem response. Client waits for the indicated period and explains it to the customer; it does not immediately retry.
+Repeat booking request — apply the existing persisted idempotency-key rules before treating the request as a new hold attempt. A new key is not an exemption from the quota.
+Enforcement — use one logical quota across application instances. A request passing the quota has not thereby acquired a slot.
+Review questions — Which allowed searches remain costly? Are legitimate customers frequently limited? Does a shared network address unfairly affect anonymous customers? Are accounts repeatedly attempting the same scarce slot?
+Source grounding: OWASP recommends limits on request frequency and on resource-intensive inputs, with policies tailored to individual endpoints. ([api-security.owasp.org](https://api-security.owasp.org/editions/2023/en/0xa4-unrestricted-resource-consumption/?utm_source=openai)) OWASP identifies mass reservation of available slots as a sensitive-business-flow abuse case. ([api-security.owasp.org](https://api-security.owasp.org/editions/2023/en/0xa6-unrestricted-access-to-sensitive-business-flows/?utm_source=openai)) HTTP 429 identifies too many requests and can carry retry guidance. ([rfc-editor.org](https://www.rfc-editor.org/rfc/pdfrfc/rfc6585.txt.pdf?utm_source=openai)) Retry-After can express a delay in seconds. ([rfc-editor.org](https://www.rfc-editor.org/rfc/rfc9110.html?utm_source=openai)) The application/problem+json format carries structured error details. ([rfc-editor.org](https://www.rfc-editor.org/rfc/rfc9457.html?utm_source=openai))
+
+Verified course plan date: 2026-10-27

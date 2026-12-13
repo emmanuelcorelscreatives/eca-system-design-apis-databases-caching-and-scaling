@@ -1,0 +1,51 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 41: Autoscaling and Backpressure
+Resource: Booking autoscaling and admission example
+Purpose: Adapt the example's scaling ceiling and overload limits to measured application and downstream capacity.
+
+Example assumptions to replace with your measurements:
+PostgreSQL connection ceiling: 120
+Reserved for administration and other applications: 24
+Maximum worker connections: 16
+API connection budget: 120 - 24 - 16 = 80
+Application pool ceiling per instance: 8
+Steady instance maximum: 8
+Deployment rollout surge maximum: 2
+Worst-case pool allocation: (8 + 2) * 8 = 80
+Minimum ready instances: 3
+Assumed time from instance creation to readiness: 45 seconds
+Illustrative measured mixed-workload capacity: 50 requests/second per ready instance
+CPU target: 65% of each instance's requested CPU
+Per-instance admission: 6 active booking operations and 2 active browsing operations; at most 8 booking requests and 4 browsing requests waiting; at most 100 ms waiting for a permit. Reject before starting work with 503 Service Unavailable when admission fails. Apply a separate payment-provider concurrency ceiling.
+
+Kubernetes manifest for an existing booking-api Deployment in the bookings namespace, with CPU requests configured on its containers and resource metrics available:
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: booking-api
+  namespace: bookings
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: booking-api
+  minReplicas: 3
+  maxReplicas: 8
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 65
+  behavior:
+    scaleUp:
+      policies:
+      - type: Pods
+        value: 2
+        periodSeconds: 60
+    scaleDown:
+      stabilizationWindowSeconds: 300
+
+Capacity check: Confirm that the Deployment's rollout surge is no more than 2 and that its database pool is capped at 8 per instance. Measure readiness time, mixed-workload throughput, database-permit wait time, database connection use, and payment-provider capacity before adopting the example thresholds. This manifest scales on CPU only; the other readings inform overload decisions unless separately configured as autoscaler metrics.
+
+Verified course plan date: 2026-10-27

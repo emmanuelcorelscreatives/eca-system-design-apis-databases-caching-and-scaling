@@ -1,0 +1,57 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 40: Health Checks and Connection Draining
+Resource: app.js
+Purpose: Runnable, dependency-free example of separate health responses and graceful handling of an accepted request.
+
+const http = require('node:http');
+
+let ready = true;
+const server = http.createServer((req, res) => {
+  if (req.url === '/live') {
+    res.writeHead(200);
+    res.end('alive\n');
+    return;
+  }
+  if (req.url === '/ready') {
+    res.writeHead(ready ? 200 : 503);
+    res.end(ready ? 'ready\n' : 'draining\n');
+    return;
+  }
+  if (req.url === '/drain') {
+    ready = false;
+    console.log('draining: no new work');
+    res.writeHead(200);
+    res.end('draining\n');
+    return;
+  }
+  if (req.url === '/work') {
+    if (!ready) {
+      res.writeHead(503);
+      res.end('not accepting work\n');
+      return;
+    }
+    console.log('accepted work on ' + process.env.HOSTNAME);
+    const timer = setTimeout(() => {
+      console.log('completed work on ' + process.env.HOSTNAME);
+      res.writeHead(200);
+      res.end('completed on ' + process.env.HOSTNAME + '\n');
+    }, 12000);
+    res.on('close', () => clearTimeout(timer));
+    return;
+  }
+  res.writeHead(404);
+  res.end('not found\n');
+});
+
+server.listen(8080, '0.0.0.0');
+process.on('SIGTERM', () => {
+  ready = false;
+  console.log('SIGTERM: stop accepting connections');
+  server.close(() => console.log('server closed'));
+  setTimeout(() => {
+    console.error('shutdown deadline reached');
+    process.exit(1);
+  }, 25000).unref();
+});
+
+
+Verified course plan date: 2026-10-27

@@ -1,0 +1,65 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 19: Model the Booking Domain
+Resource: Booking domain diagram and field notes
+Purpose: Provide the complete editable Mermaid example and a compact reference for its relationships and field meanings.
+
+Paste this code into the Mermaid Live Editor Code panel:
+
+erDiagram
+    direction TB
+    USER ||--o{ RESOURCE : manages
+    RESOURCE ||--o{ SLOT : offers
+    USER ||--o{ HOLD : places
+    SLOT ||--o{ HOLD : receives
+    HOLD ||--o| BOOKING : becomes
+    BOOKING ||--o{ PAYMENT_ATTEMPT : has
+    USER {
+        string user_id PK
+        string role
+        string status
+    }
+    RESOURCE {
+        string resource_id PK
+        string manager_user_id FK
+        string name
+        string time_zone
+        string status
+    }
+    SLOT {
+        string slot_id PK
+        string resource_id FK
+        datetime starts_at
+        datetime ends_at
+        string status
+    }
+    HOLD {
+        string hold_id PK
+        string slot_id FK
+        string customer_user_id FK
+        datetime expires_at
+        string status
+    }
+    BOOKING {
+        string booking_id PK
+        string hold_id FK, UK
+        bigint price_minor
+        string currency
+        string status
+    }
+    PAYMENT_ATTEMPT {
+        string attempt_id PK
+        string booking_id FK
+        string? provider_reference
+        bigint amount_minor
+        string currency
+        string status
+    }
+
+Field notes for this example:
+- PK identifies one record; FK refers to another record; UK marks a value unique among records of that kind.
+- Each resource has one managing user; each slot has one resource; each hold has one customer and one slot; each booking has one hold; each payment attempt has one booking.
+- A slot may have many holds over time, including ended attempts. That cardinality does not define simultaneous ownership.
+- Example statuses: USER active/disabled; RESOURCE active/inactive; SLOT open/closed to new bookings; HOLD held/confirmed/expired/cancelled; BOOKING pending_payment/confirmed/cancelled; PAYMENT_ATTEMPT pending/succeeded/failed/unknown.
+- Interpret starts_at, ends_at, and expires_at as instants. Store the resource's named time zone separately for local display.
+- Interpret price_minor and amount_minor as whole numbers of the currency's minor unit. Pair each with its currency; for USD, 12500 represents 125 dollars.
+
+Verified course plan date: 2026-10-27

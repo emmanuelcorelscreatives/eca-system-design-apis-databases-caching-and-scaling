@@ -1,0 +1,39 @@
+{
+  "l39": {
+    "identity": "customer-17",
+    "redisTtlSeconds": 900,
+    "postgresSeed": ["BK-204", "customer-17", "confirmed"],
+    "routes": {
+      "signed_start": ["post", "/demo/signed/start"],
+      "signed_who": ["get", "/demo/signed/who"],
+      "signed_end": ["post", "/demo/signed/end"],
+      "server_start": ["post", "/demo/server/start"],
+      "server_who": ["get", "/demo/server/who"],
+      "server_end": ["post", "/demo/server/end"],
+      "read_booking": ["get", "/demo/booking/<booking_id>"]
+    }
+  },
+  "l44": [
+    {"name": "pinned event", "expectedValid": true},
+    {"name": "optional field", "set": {"traceHint": "fixture-only"}, "expectedValid": true},
+    {"name": "unknown version", "set": {"eventType": "booking.confirmed.v2"}, "expectedValid": false},
+    {"name": "missing correlation", "remove": ["correlationId"], "expectedValid": false},
+    {"name": "blank event ID", "set": {"eventId": " "}, "expectedValid": false},
+    {"name": "numeric booking ID", "set": {"data": {"bookingId": 420}}, "expectedValid": false},
+    {"name": "booking ID moved out of data", "set": {"bookingId": "b-420", "data": {}}, "expectedValid": false},
+    {"name": "timestamp has no UTC suffix", "set": {"occurredAt": "2026-01-15T14:30:00"}, "expectedValid": false},
+    {"name": "invalid calendar date", "set": {"occurredAt": "2026-02-30T14:30:00Z"}, "expectedValid": false}
+  ],
+  "l57": [
+    {"name": "strict ratio boundary", "ratio": "0.05+0x6", "attempts": "100+0x6", "firingMinutes": []},
+    {"name": "inclusive count boundary", "ratio": "0.08+0x6", "attempts": "100+0x6", "firingMinutes": [5, 6]},
+    {"name": "insufficient sample", "ratio": "0.08+0x6", "attempts": "99+0x6", "firingMinutes": []},
+    {"name": "count falls at minute four", "ratio": "0.08+0x11", "attempts": "100+0x3 99+0x0 100+0x6", "firingMinutes": [10, 11]}
+  ],
+  "l58": [
+    {"name": "pinned top-level id and booking 201", "holdStatus": 201, "holdBody": {"id": "hold-fixture"}, "bookingStatus": 201, "outboundPaths": ["/holds", "/bookings"], "checks": [true, true]},
+    {"name": "nested hold envelope", "holdStatus": 201, "holdBody": {"data": {"id": "hold-fixture"}}, "bookingStatus": 201, "outboundPaths": ["/holds"], "checks": [true], "error": "Hold response has no id"},
+    {"name": "pending booking is not confirmation", "holdStatus": 201, "holdBody": {"id": "hold-fixture"}, "bookingStatus": 202, "outboundPaths": ["/holds", "/bookings"], "checks": [true, false]},
+    {"name": "conflicting hold does not trigger booking", "holdStatus": 409, "holdBody": {}, "bookingStatus": 201, "outboundPaths": ["/holds"], "checks": [false]}
+  ]
+}

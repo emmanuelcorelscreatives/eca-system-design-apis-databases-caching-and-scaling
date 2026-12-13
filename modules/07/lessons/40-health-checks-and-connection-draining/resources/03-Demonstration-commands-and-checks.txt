@@ -1,0 +1,41 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 40: Health Checks and Connection Draining
+Resource: Demonstration commands and checks
+Purpose: Run the two health-check tests and the in-flight replacement test against a disposable Kubernetes cluster.
+
+Run in a POSIX-compatible shell with kubectl configured for a disposable cluster. Save the accompanying YAML as booking-health.yaml.
+
+kubectl apply -f booking-health.yaml
+kubectl rollout status deployment/booking-api
+kubectl get pods -l app=booking-api -o wide
+
+OLD=$(kubectl get pod -l app=booking-api -o jsonpath='{.items[0].metadata.name}')
+kubectl exec "$OLD" -- node -e "Promise.all(['/live','/ready'].map(async p => console.log(p,(await fetch('http://127.0.0.1:8080'+p)).status)))"
+kubectl exec "$OLD" -- node -e "fetch('http://127.0.0.1:8080/drain').then(async r => console.log(r.status,await r.text()))"
+kubectl exec "$OLD" -- node -e "Promise.all(['/live','/ready'].map(async p => console.log(p,(await fetch('http://127.0.0.1:8080'+p)).status)))"
+# Wait for the readiness probe and endpoint update; repeat this inspection if necessary.
+kubectl get endpointslices -l kubernetes.io/service-name=booking-api -o jsonpath='{range .items[*].endpoints[*]}{.targetRef.name}{" ready="}{.conditions.ready}{"\n"}{end}'
+
+kubectl delete pod "$OLD"
+kubectl wait --for=delete pod/"$OLD" --timeout=90s
+kubectl wait --for=condition=Ready pod -l app=booking-api --timeout=90s
+
+TARGET=$(kubectl get pod -l app=booking-api -o jsonpath='{.items[0].metadata.name}')
+IP=$(kubectl get pod "$TARGET" -o jsonpath='{.status.podIP}')
+kubectl run booking-client --image=node:22-alpine --restart=Never --env="TARGET=http://$IP:8080/work" --command -- node -e "fetch(process.env.TARGET).then(async r => { console.log(r.status,await r.text()); if (!r.ok) process.exitCode=1 }).catch(e => { console.error(e); process.exitCode=1 })"
+# Repeat until the target pod logs an accepted request. Then delete promptly.
+kubectl logs "$TARGET"
+kubectl delete pod "$TARGET" --wait=false
+kubectl get endpointslices -l kubernetes.io/service-name=booking-api -o jsonpath='{range .items[*].endpoints[*]}{.targetRef.name}{" ready="}{.conditions.ready}{"\n"}{end}'
+kubectl wait --for=jsonpath='{.status.phase}'=Succeeded pod/booking-client --timeout=45s
+kubectl logs booking-client
+
+# Clean up the exercise.
+kubectl delete pod booking-client --ignore-not-found
+kubectl delete -f booking-health.yaml
+
+A Kubernetes readiness-probe failure marks an instance unready rather than restarting it; repeated liveness-probe failures trigger a restart. ([kubernetes.io](https://kubernetes.io/docs/concepts/workloads/pods/probes/?utm_source=openai))
+Service endpoint inspection uses the Service-name label on EndpointSlices. ([kubernetes.io](https://kubernetes.io/docs/tutorials/services/connect-applications-service/?source=post_page---------------------------&utm_source=openai))
+Terminating endpoints have their ready condition set to false; the termination grace period includes time spent in preStop. ([kubernetes.io](https://kubernetes.io/docs/tutorials/services/pods-and-endpoint-termination-flow/?utm_source=openai))
+Node.js server.close stops accepting new connections while allowing active HTTP requests to finish. ([nodejs.org](https://nodejs.org/api/http.html?utm_source=openai))
+
+Verified course plan date: 2026-10-27

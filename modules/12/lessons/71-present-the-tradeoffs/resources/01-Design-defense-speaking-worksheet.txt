@@ -1,0 +1,33 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 71: Present the Tradeoffs
+Resource: Design defense speaking worksheet
+Purpose: Prepare a short, evidence-based explanation of an architecture choice.
+
+Decision and scope
+- Recommendation: ______
+- Workload and requirements this recommendation addresses: ______
+- Strongest alternative: ______
+- Advantage of that alternative: ______
+- Advantage of the recommendation for this workload: ______
+- Accepted consequence: ______
+- Relevant decision record: ______
+
+Use one row for each topic:
+Topic | Claim | Evidence artifact and conditions | Limitation | Revisit trigger
+Performance | ______ | ______ | ______ | ______
+Reliability | ______ | ______ | ______ | ______
+Scaling | ______ | ______ | ______ | ______
+Cost | ______ | ______ | ______ | ______
+
+Evidence check
+- Mark every supporting item MEASURED, MODELED, ASSUMED, or NOT TESTED.
+- For a measurement, record workload, test conditions, date, and artifact.
+- For a model, record inputs and calculation; do not call its output a measured result.
+- For a cost range, compare alternatives under the same demand and include infrastructure, usage fees, transfer, and operating time. Mark unpriced items unknown.
+- For each revisit trigger, state what will be observed and what decision that observation could change.
+
+Illustrative opening
+‘For launch, I recommend a modular monolith for fixed resource-slot booking. The example workload assumes 120 searches and 12 hold attempts per second at peak; those figures define a test condition, not a demonstrated latency result. One deployment boundary reduces launch coordination, while giving up independent module releases. The booking database remains authoritative for slot ownership. I would revisit the choice if a representative peak test misses its target, writer contention persists, or separate release needs justify greater operating complexity.’
+
+Before speaking, ask: Can I point to an artifact for every measured claim? Have I distinguished an assumption from a result? Have I given the alternative a fair advantage? Can I name a concrete condition that would change the recommendation?
+
+Verified course plan date: 2026-10-27

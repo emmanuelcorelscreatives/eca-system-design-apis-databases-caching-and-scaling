@@ -1,0 +1,25 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 69: Validate the API and Data Design
+Resource: Five-journey API and data trace
+Purpose: A worked example and reusable check for matching endpoint contracts to records, lookups, authorization, and inventory state.
+
+Worked example identifiers: listing L7; slot S42; customer C8; hold H9; booking B12; payment attempt P5; provider reference PAY4. Each ID denotes the same object wherever it appears.
+
+Model: listings(id, city); slots(id, listing_id, resource_id, starts_at); holds(id, slot_id, customer_id, state, expires_at); bookings(id, hold_id, slot_id, customer_id, state); payment_attempts(id, booking_id, provider_ref, state); slot_claims(slot_id PRIMARY KEY, customer_id, hold_id, booking_id, state, expires_at). A current claim occupies its slot. A released slot has no claim row. Keep historical holds and bookings. State changes that must agree are committed together.
+
+Index matrix: search by city -> listings(city, id); slots for a listing and time range -> slots(listing_id, starts_at, id); active claim -> slot_claims primary key(slot_id); hold, booking, and slot by ID -> their primary keys; attempts for booking -> payment_attempts(booking_id); attempt by provider reference -> unique payment_attempts(provider_ref). Match each index to the actual lookup; an index name alone does not establish that a query uses it.
+
+1. SEARCH. GET /v1/listings?city=Portland&from=2026-11-14T10:00:00Z&to=2026-11-14T11:00:00Z. Caller: public. Example response: 200, L7/S42, available=true. Read listings, slots, and current claims. Check that S42 belongs to L7 and falls in the interval. Invariant: a displayed free slot is not a reservation.
+
+2. HOLD. POST /v1/holds; body {slot_id:S42}; caller: authenticated C8. Example response: 201, H9, expires_at=2026-10-27T09:05:00Z; if occupied, 409 SLOT_UNAVAILABLE. Read slot and current claim. Atomically create hold H9 and the single claim keyed by S42; expiry in response, hold, and claim must agree. Check that the hold owner comes from authenticated identity.
+
+3. CONFIRMATION. POST /v1/holds/H9/confirm; caller: C8, owner of H9. Example response: 202, B12 PENDING_PAYMENT, Location /v1/bookings/B12. Look up H9 by primary key; change H9 to CONSUMED; create B12 PENDING_PAYMENT and P5 UNKNOWN; change the same S42 claim to PENDING_PAYMENT. Check that B12, H9, and the claim agree on C8 and S42. No confirmed response while payment remains unknown.
+
+4. RECONCILIATION. POST /internal/payment-reconciliations/B12; caller: payment service; recorded provider reference PAY4. Find B12 by primary key and P5 by provider reference, and verify their association. On an established successful outcome, mark P5 SUCCEEDED and move B12 and the claim for S42 to CONFIRMED together. If the outcome is still unknown, keep the booking pending. Check that another owner never appears for S42.
+
+5. CANCELLATION. POST /v1/bookings/B12/cancel; caller: C8 or authorized operator; start with B12 CONFIRMED. Example response: 200, B12 CANCELLED. Look up B12 by primary key and check caller permission. Atomically change B12 to CANCELLED and release the claim for S42. Preserve B12 for history. Do not infer payment refund status from booking cancellation.
+
+Copy this blank row five times for your own design: Journey: ___ | Request and response: ___ | Authorized caller: ___ | Records read: ___ | Key or index used: ___ | Records changed: ___ | Invariant before and after: ___ | Mismatch found and artifact corrected: ___. A row passes when its response, authorized action, authoritative records, transition, and lookup all describe the same journey.
+
+Technical references: HTTP response meanings, including 201, 202, and 409, follow HTTP Semantics. ([rfc-editor.org](https://www.rfc-editor.org/rfc/rfc9110.html?utm_source=openai)) PostgreSQL documents all-or-nothing transactions. ([postgresql.org](https://www.postgresql.org/docs/18/tutorial-transactions.html?utm_source=openai)) Its primary-key and foreign-key rules support the stated record checks. ([postgresql.org](https://www.postgresql.org/docs/18/ddl-constraints.html?utm_source=openai)) Its multicolumn-index guidance explains why leading lookup columns matter. ([postgresql.org](https://www.postgresql.org/docs/current/indexes-multicolumn.html?utm_source=openai)) Visual Studio Code documents the Explorer and side-by-side editor layout used in the demonstration. ([code.visualstudio.com](https://code.visualstudio.com/docs/editing/getting-started/userinterface?utm_source=openai))
+
+Verified course plan date: 2026-10-27

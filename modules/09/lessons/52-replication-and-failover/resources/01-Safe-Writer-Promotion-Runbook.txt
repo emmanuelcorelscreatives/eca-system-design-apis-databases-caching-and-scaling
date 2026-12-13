@@ -1,0 +1,117 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 52: Replication and Failover
+Resource: Safe Writer Promotion Runbook
+Purpose: Guide a PostgreSQL replication decision and a controlled manual promotion without allowing two writable primaries.
+
+REPLICATION POLICY
+
+[ ] Name the single application writer endpoint: booking-db.internal
+[ ] Record the current primary: ____________________
+[ ] Record every promotion candidate: ____________________
+[ ] State which writes require synchronous confirmation: ____________________
+[ ] State the maximum permitted staleness for replica reads: ____________________
+[ ] State which system owns the promotion decision or authority lease: ____________________
+[ ] State the external fencing method: ____________________
+
+INSPECT THE REPLICATION MODE ON THE PRIMARY
+
+SHOW synchronous_commit;
+SHOW synchronous_standby_names;
+
+Record synchronous_commit: ____________________
+Record synchronous_standby_names: ____________________
+
+INSPECT CONNECTED STANDBYS ON THE PRIMARY
+
+SELECT application_name,
+       state,
+       sync_state,
+       pg_size_pretty(
+         pg_wal_lsn_diff(pg_current_wal_lsn(), replay_lsn)
+       ) AS replay_gap,
+       replay_lag
+FROM pg_stat_replication;
+
+Record the selected candidate: ____________________
+Record its state: ____________________
+Record its sync_state: ____________________
+Record its replay_gap: ____________________
+Record its replay_lag: ____________________
+
+PROMOTION GATES
+
+[ ] Assign one incident owner.
+[ ] Block or reject new application writes.
+[ ] Confirm whether the event is a server failure or a possible network partition.
+[ ] Fence the former primary through service, power, storage, or network control.
+[ ] Confirm that the former primary cannot accept database writes.
+[ ] Do not promote solely because a health check timed out.
+[ ] Confirm that the selected candidate is the approved promotion target.
+[ ] Record the candidate's last received and replayed log positions.
+[ ] Accept and record any asynchronous replication gap before promotion.
+
+EXAMPLE FENCING COMMANDS FOR A REACHABLE SYSTEMD HOST
+
+sudo systemctl stop postgresql
+sudo systemctl is-active postgresql
+
+Required verified service state:
+
+inactive
+
+CANDIDATE CHECKS ON THE STANDBY
+
+SELECT pg_is_in_recovery();
+
+SELECT pg_last_wal_receive_lsn(),
+       pg_last_wal_replay_lsn(),
+       pg_last_xact_replay_timestamp();
+
+Record pg_is_in_recovery before promotion: ____________________
+Record pg_last_wal_receive_lsn: ____________________
+Record pg_last_wal_replay_lsn: ____________________
+Record pg_last_xact_replay_timestamp: ____________________
+
+PROMOTE
+
+SELECT pg_promote(wait => true, wait_seconds => 60);
+
+VERIFY THE NEW PRIMARY
+
+SELECT pg_is_in_recovery();
+SHOW transaction_read_only;
+
+Required observations before rerouting writes:
+
+[ ] pg_is_in_recovery is false.
+[ ] transaction_read_only is off for the verification session.
+[ ] The former primary remains fenced.
+
+REROUTE AND TEST
+
+[ ] Point booking-db.internal at the promoted primary.
+[ ] Confirm that the application resolves the writer endpoint to the promoted primary.
+[ ] Run one controlled write through the normal application path.
+[ ] Read the resulting record from the authoritative database.
+[ ] Check application and database errors.
+[ ] Reopen normal writes only after the checks pass.
+
+RESTORE REPLICATION COVERAGE
+
+[ ] Keep the former primary fenced when it returns.
+[ ] Do not allow it to resume accepting writes automatically.
+[ ] Reconcile the incident timeline and any acknowledged-write gap.
+[ ] Rebuild or safely rewind the former primary under the database runbook.
+[ ] Attach it as a standby of the new primary.
+[ ] Verify that replication is streaming and catching up.
+[ ] Verify that the application still has exactly one writer endpoint.
+
+ABORT PROMOTION IF
+
+[ ] The former primary might still accept writes and no valid authority lease exists.
+[ ] The selected standby's identity or replication state is uncertain.
+[ ] More than one automation or operator can promote a different candidate.
+[ ] Routing cannot be changed without exposing both databases as writers.
+
+Final rule: if exclusive write authority cannot be proven, keep writes unavailable until it can be proven.
+
+Verified course plan date: 2026-10-27

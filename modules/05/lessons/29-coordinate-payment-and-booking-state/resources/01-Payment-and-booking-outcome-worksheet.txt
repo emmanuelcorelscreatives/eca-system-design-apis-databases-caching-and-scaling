@@ -1,0 +1,11 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 29: Coordinate Payment and Booking State
+Resource: Payment and booking outcome worksheet
+Purpose: Apply the lesson's decisions to a booking with an uncertain payment.
+
+For one booking attempt, record: booking ID; slot ID; hold deadline; booking state; payment state; expected amount and currency; provider payment ID, if known; original provider idempotency key; and last verified provider status.
+
+For each new payment update, answer in order: (1) Was the provider update verified or retrieved from the provider? (2) Does it match the booking, amount, and currency? (3) Does this booking still own the unexpired slot? (4) Can the booking transition commit in the database? (5) If not, what payment reconciliation or compensation remains open?
+
+Worked example: B-104 owns a hold until 10:15. A confirmation request times out at 10:12. Record payment UNKNOWN; do not mark the booking paid or failed. If verified payment success is established while B-104 still owns the valid hold, attempt the guarded confirmation transaction. If success becomes known at 10:16 after expiry, keep the booking expired, record the successful payment, and track a refund request as pending until its outcome is established. If the provider outcome is still unknown, keep the payment attempt open for reconciliation.
+
+Verified course plan date: 2026-10-27

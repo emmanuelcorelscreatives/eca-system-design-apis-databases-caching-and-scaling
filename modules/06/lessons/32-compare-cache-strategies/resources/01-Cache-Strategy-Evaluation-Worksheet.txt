@@ -1,0 +1,101 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 32: Compare Cache Strategies
+Resource: Cache Strategy Evaluation Worksheet
+Purpose: Evaluate cache-aside, write-through, and write-behind against the ownership, read, write, failure, and correctness needs of each data type.
+
+CACHE STRATEGY EVALUATION WORKSHEET
+
+Use one row per data type or derived view. Do not choose one cache strategy for the entire system.
+
+EVALUATION QUESTIONS
+
+1. What system owns the authoritative value?
+2. Is this data read-heavy, write-heavy, or balanced?
+3. Is demand predictable, or should data enter the cache only after a real read?
+4. Must the next read reflect a completed source update?
+5. At what point may the application report write success?
+6. What stale result could a partial failure expose?
+7. Can an acknowledged update safely be delayed, combined, lost, or rebuilt?
+8. What should happen if the cache is unavailable?
+
+BLANK MATRIX
+
+Data type:
+Authoritative owner:
+Read pattern:
+Write requirement:
+Consequence of stale data:
+Consequence of a lost write:
+Cache-aside assessment:
+Write-through assessment:
+Write-behind assessment:
+Selected approach:
+Reason:
+Cache failure behavior:
+
+STRATEGY REFERENCE
+
+Cache-aside
+Read path: Check the cache. On a miss, read the authoritative store and cache the returned value.
+Write path: Commit the authoritative change first, then arrange for the old cached copy to stop serving as current data.
+Useful when: Reads are repeated, demand is uneven, and some controlled staleness is acceptable.
+Main costs: Cache misses add latency. Cached data can become stale. The origin must absorb misses when the cache is cold or unavailable.
+
+Write-through
+Read path: Read from the cache when the value is present.
+Write path: Update the authoritative store and cached representation synchronously in the request path.
+Useful when: Recently written data is likely to be read and the next read should reflect the completed update.
+Main costs: Higher write latency, cache work for every write, and partial-failure handling when one update succeeds and the other fails.
+
+Write-behind
+Read path: Read the recently accepted value from the cache.
+Write path: Accept the cache write first and persist it to the database later through background work.
+Useful when: Writes are frequent, updates can be combined, and acknowledged data is low-risk or rebuildable.
+Main costs: Data can be lost before persistence. Delayed updates can be reordered or repeatedly retried. The cache becomes part of the accepted-write durability path.
+
+COMPLETED BOOKING EXAMPLE
+
+Search results
+Authoritative owner: Listings and search data stores
+Read pattern: Read-heavy with many possible query combinations
+Write requirement: One listing change may affect many derived results
+Selected approach: Cache-aside
+Reason: Cache only searches that customers actually request. Avoid synchronously rewriting every possible derived result.
+
+Direct listing view
+Authoritative owner: Listings database
+Read pattern: Read-heavy
+Write requirement: The next direct read must reflect an operator's published update
+Selected approach: Write-through candidate
+Reason: Updating the direct cached view in the write path improves read-after-publish behavior. The design must handle database-success and cache-failure cases explicitly.
+
+Availability display
+Authoritative owner: Inventory database
+Read pattern: Frequent customer reads
+Write requirement: Display may be advisory, but allocation must be authoritative
+Selected approach: Cache-aside for display reads; database confirmation for holds and bookings
+Reason: Cached availability can improve browsing, but it cannot prove that a slot still belongs to no one.
+
+Hold and booking state
+Authoritative owner: Booking database
+Read pattern: Correctness-critical writes with possible later reads
+Write requirement: Durable authoritative outcome before success
+Selected approach: Database-first authoritative writes; optional caching only for later reads
+Reason: Reject a cache-only asynchronous write path. Cache failure must not create, transfer, or erase ownership.
+
+Popularity counter
+Authoritative owner: Analytics store
+Read pattern: High write volume with periodic aggregate reads
+Write requirement: A small number of lost increments is explicitly acceptable and the aggregate is rebuildable
+Selected approach: Write-behind candidate
+Reason: Updates can be combined before persistence, provided the accepted loss and rebuild process are documented.
+
+FINAL REVIEW
+
+[ ] The authoritative owner is named.
+[ ] The success point for writes is explicit.
+[ ] Partial database and cache failures have a defined outcome.
+[ ] Write-behind is rejected for booking ownership and payment state.
+[ ] Cached availability is treated as advisory.
+[ ] Each selected strategy is justified by the data rather than by a system-wide preference.
+
+Verified course plan date: 2026-10-27

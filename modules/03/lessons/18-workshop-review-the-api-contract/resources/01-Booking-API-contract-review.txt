@@ -1,0 +1,54 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 18: Workshop: Review the API Contract
+Resource: Booking API contract review
+Purpose: Record expected and actual behavior for six example routes, including authorization, retries, stale information, conflicts, and post-request state.
+
+# Booking API contract review
+
+Use your implementation’s base address and fixture identifiers. Route names and response shapes below form one example contract; replace them consistently if your existing contract differs. Do not fill Actual or State observed until you run the case. Keep a fresh fixture for each independent case.
+
+Fixtures: customer A = ______; customer B = ______; available slot S1 = ______; separately unavailable slot = ______; hold H1 owned by A = ______; booking B1 owned by A = ______; expired hold = ______; booking past cancellation window = ______.
+
+Example response convention: errors have `{ "error": { "code": "...", "message": "..." } }`. A 401 response includes an appropriate `WWW-Authenticate` challenge. Private-resource requests by another customer use 404 in this example. The service’s agreed state and permissions, not a previously displayed slots page, decide whether a write succeeds.
+
+| Route | Valid request and expected response | Unauthorized test | Duplicate or repeated request | Stale or conflicting test | Actual response / state observed |
+|---|---|---|---|---|---|
+| `GET /v1/listings` | `200`; listing collection and agreed pagination field | Not applicable if public | Repeat: `200`, same response shape; content may change | Not applicable to allocation | ______ |
+| `GET /v1/listings/L1/slots?date=2026-11-12` | `200`; slots for that listing and date | Not applicable if public | Repeat: `200`, same response shape; availability may change | A displayed free slot gives no hold guarantee | ______ |
+| `POST /v1/holds` | Customer A, `Idempotency-Key: hold-001`, `{ "slotId": "S1" }`: `201`, `holdId` and `expiresAt` | No credentials: `401` and challenge; forbidden role: `403`; no hold created | Same key and body: same recorded outcome and `holdId`; same key with changed slot: `409`, `IDEMPOTENCY_KEY_REUSED` | Slot unavailable after read: `409`, `SLOT_UNAVAILABLE`, no hold. Two new attempts for one slot: at most one successful owner | ______ |
+| `POST /v1/bookings` | Customer A, `Idempotency-Key: book-001`, `{ "holdId": "H1" }`: `201`, one `bookingId` in successful fixture | No credentials: `401`; B using A’s private hold: `404`; no booking created | Same key and body: same recorded outcome and `bookingId`; new key for an already confirmed hold: `409`, `HOLD_ALREADY_CONFIRMED`, no second booking | Expired hold: `409`, `HOLD_EXPIRED`, no booking | ______ |
+| `GET /v1/bookings/B1` | Owner A: `200`, agreed `bookingId` and state | No credentials: `401`; B: concealed `404`, no private booking fields | Repeat: `200`, current booking state | Read after cancellation: cancelled state, not the prior state | ______ |
+| `POST /v1/bookings/B1/cancel` | Owner A, `Idempotency-Key: cancel-001`: `200`, same booking in cancelled state | No credentials: `401`; B: concealed `404`; no cancellation | Same key and request: recorded `200` response for B1; new key after cancellation: `409`, `ALREADY_CANCELLED` | Closed cancellation window: `409`, `CANCELLATION_CLOSED`; booking remains unchanged | ______ |
+
+For each row, record: exact request and identity; expected status and body fields; actual status and body; booking or hold state afterward; pass, fail, or not applicable. For rejected writes, check that the durable state did not change. For repeated successful writes, compare returned identifiers and verify the number of logical holds or bookings rather than checking the status alone.
+
+Postman example for the successful hold request, in `Scripts` > `Post-response`:
+```javascript
+pm.test("hold created with identifier and expiry", function () {
+  pm.response.to.have.status(201);
+  const body = pm.response.json();
+  pm.expect(body.holdId).to.be.a("string").and.not.empty;
+  pm.expect(body.expiresAt).to.be.a("string").and.not.empty;
+  pm.collectionVariables.set("holdId", body.holdId);
+});
+```
+
+Postman example for a separate saved request that repeats the identical hold body and idempotency key:
+```javascript
+pm.test("repeat returns original hold", function () {
+  pm.response.to.have.status(201);
+  const body = pm.response.json();
+  pm.expect(body.holdId).to.eql(pm.collectionVariables.get("holdId"));
+});
+```
+
+Postman example for the stale-slot conflict request:
+```javascript
+pm.test("unavailable slot returns specific conflict", function () {
+  pm.response.to.have.status(409);
+  pm.expect(pm.response.json().error.code).to.eql("SLOT_UNAVAILABLE");
+});
+```
+
+A response-script assertion cannot, by itself, prove that no hidden booking was created. Add a follow-up read or an authorized fixture-state check for each case where lasting state matters. Run creation before its repeat, and reset or separate fixtures between incompatible scenarios. Record actual results rather than replacing an expected response to make a test pass.
+
+Verified course plan date: 2026-10-27

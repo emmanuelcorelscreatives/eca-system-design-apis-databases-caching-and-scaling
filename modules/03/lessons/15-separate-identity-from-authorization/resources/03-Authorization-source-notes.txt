@@ -1,0 +1,11 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 15: Separate Identity from Authorization
+Resource: Authorization source notes
+Purpose: Primary-source grounding for the permission rules and denial tests.
+
+OWASP recommends denying access by default and checking permission on every request. ([cheatsheetseries.owasp.org](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html?utm_source=openai))
+OWASP’s API security guidance calls for an object-level check on endpoints that accept an object identifier; changing an identifier must not grant access to someone else’s record. ([api-security.owasp.org](https://api-security.owasp.org/editions/2023/en/0xa1-broken-object-level-authorization/?utm_source=openai))
+OWASP advises placing enforcement close enough to the protected resource to check the action, object, and tenant or equivalent boundary. ([cheatsheetseries.owasp.org](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Patterns_Cheat_Sheet.html?trk=article-ssr-frontend-pulse_little-text-block&utm_source=openai))
+OWASP’s REST guidance distinguishes an authentication failure from an authenticated caller lacking permission and calls for method-specific authorization. ([cheatsheetseries.owasp.org](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html?utm_source=openai))
+OWASP’s testing guidance includes changing object identifiers to test whether a caller can reach another person’s object. ([wstg.owasp.org](https://wstg.owasp.org/latest/4-Web_Application_Security_Testing/12-API_Testing/02-API_Broken_Object_Level_Authorization/?utm_source=openai))
+
+Verified course plan date: 2026-10-27

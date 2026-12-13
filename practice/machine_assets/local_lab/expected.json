@@ -1,0 +1,66 @@
+{
+  "39": {
+    "signed_after_replace": "customer-17",
+    "server_after_replace": "customer-17",
+    "server_one_second_before_expiry": "customer-17",
+    "server_at_expiry": null,
+    "signed_current_client_after_logout": false,
+    "server_after_logout": null,
+    "booking": [
+      "BK-204",
+      "customer-17",
+      "confirmed"
+    ]
+  },
+  "44": {
+    "task_queue": "notification-tasks",
+    "first_worker_task": "send-confirmation.v1",
+    "second_worker_task": null,
+    "fanout_event_ids": {
+      "notification-events": "evt-1042",
+      "reporting-events": "evt-1042"
+    }
+  },
+  "57": {
+    "saved": {
+      "0": "inactive",
+      "1": "inactive",
+      "2": "inactive",
+      "3": "inactive",
+      "4": "pending",
+      "5": "pending",
+      "6": "pending",
+      "7": "pending",
+      "8": "pending",
+      "9": "firing",
+      "10": "firing",
+      "11": "firing",
+      "12": "firing"
+    },
+    "missing_demo": {
+      "0": "pending",
+      "1": "pending",
+      "2": "pending",
+      "3": "pending",
+      "4": "inactive",
+      "5": "pending",
+      "6": "pending",
+      "7": "pending",
+      "8": "pending",
+      "9": "pending",
+      "10": "firing"
+    }
+  },
+  "58": {
+    "planned": {
+      "listings": 28800,
+      "slots": 14400,
+      "holds": 3840
+    },
+    "all_success_confirmation_opportunities": 960,
+    "example_selected_indices": [
+      0,
+      8
+    ]
+  }
+}

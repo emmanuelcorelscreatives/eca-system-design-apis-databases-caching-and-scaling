@@ -1,0 +1,69 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 23: Read Query Plans and Avoid Hidden Work
+Resource: Booking query investigation
+Purpose: Create a reproducible PostgreSQL test fixture, compare a slot query before and after a candidate index, and inspect individual versus batched free-slot counts.
+
+-- Run in psql against a disposable PostgreSQL database.
+-- Timings and chosen plans depend on the environment; record your own output.
+
+CREATE TEMP TABLE demo_listings (
+    listing_id bigint PRIMARY KEY
+);
+INSERT INTO demo_listings (listing_id)
+SELECT n FROM generate_series(1, 1000) AS n;
+
+CREATE TEMP TABLE demo_slots (
+    slot_id bigint PRIMARY KEY,
+    listing_id bigint NOT NULL,
+    starts_at timestamptz NOT NULL,
+    state text NOT NULL
+);
+INSERT INTO demo_slots (slot_id, listing_id, starts_at, state)
+SELECT n,
+       n % 1000,
+       timestamptz '2026-11-01 09:00:00+00' + (n % 365) * interval '1 day',
+       'free'
+FROM generate_series(1, 100000) AS n;
+ANALYZE demo_listings;
+ANALYZE demo_slots;
+
+-- Baseline: run more than once and save each actual plan.
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT slot_id, starts_at
+FROM demo_slots
+WHERE listing_id = 42 AND state = 'free'
+ORDER BY starts_at
+LIMIT 20;
+
+-- Candidate change: compare with the same query and data.
+CREATE INDEX demo_slots_listing_state_start_idx
+ON demo_slots (listing_id, state, starts_at);
+ANALYZE demo_slots;
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT slot_id, starts_at
+FROM demo_slots
+WHERE listing_id = 42 AND state = 'free'
+ORDER BY starts_at
+LIMIT 20;
+
+-- A 20-listing page and the child-query shape an application might repeat.
+SELECT listing_id FROM demo_listings ORDER BY listing_id LIMIT 20;
+SELECT count(*) FROM demo_slots
+WHERE listing_id = 1 AND state = 'free';
+-- In an N-plus-one implementation, repeat that count with each of the
+-- other 19 listing IDs. Count statements at the application-request level.
+
+-- Candidate batch, preserving zero counts for listings without free slots.
+SELECT l.listing_id, count(s.slot_id) AS free_slot_count
+FROM demo_listings AS l
+LEFT JOIN demo_slots AS s
+  ON s.listing_id = l.listing_id AND s.state = 'free'
+WHERE l.listing_id BETWEEN 1 AND 20
+GROUP BY l.listing_id
+ORDER BY l.listing_id;
+
+-- Record: plan nodes; estimated and actual rows; loops; shared blocks
+-- hit/read; execution time across repeated runs; statements per request;
+-- matching counts; and request latency under comparable load.
+-- Treat a change from 21 statements to two as a prediction to verify.
+
+Verified course plan date: 2026-10-27

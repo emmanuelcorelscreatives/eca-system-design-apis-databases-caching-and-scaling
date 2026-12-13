@@ -1,0 +1,31 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 57: Build Actionable Alerts
+Resource: alerts.test.yml
+Purpose: Simulated Prometheus samples that specify when the example alert must remain pending and when it may fire.
+
+rule_files:
+  - alerts.yml
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'booking_confirmation_failure_ratio_5m{service="booking"}'
+        values: '0.02+0x3 0.08+0x8'
+      - series: 'booking_confirmation_attempts_5m{service="booking"}'
+        values: '120+0x12'
+    alert_rule_test:
+      - eval_time: 8m
+        alertname: BookingConfirmationFailures
+        exp_alerts: []
+      - eval_time: 9m
+        alertname: BookingConfirmationFailures
+        exp_alerts:
+          - exp_labels:
+              service: booking
+              severity: page
+              team: booking
+            exp_annotations:
+              summary: Booking confirmations failing
+              first_action: Check confirmation error rate by route, then inspect database and payment dependency health.
+
+
+Verified course plan date: 2026-10-27

@@ -1,0 +1,46 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 72: Final Project: Review, Revise and Hand Over
+Resource: Final portfolio and peer-review checklist
+Purpose: Guide a ninety-minute capstone review and confirm the handover is complete.
+
+REVISION: ______  REVIEWER: ______  REVIEW DATE: ______
+
+0–10 minutes — Organize
+[ ] README identifies the system, revision, reading order, and file purposes.
+[ ] Brief, architecture diagrams, API design, data design, estimates, reliability plan, validation plan, defense outline, review responses, and at least four architecture decision records are present.
+[ ] Referenced files and diagram images open. Old drafts are removed or identified as history.
+
+10–30 minutes — Trace consistency
+[ ] Trace selection, hold, payment, confirmation, and cancellation from brief through diagrams, API, data, and validation.
+[ ] Component names, authoritative writer, identifiers, and booking states agree across files.
+[ ] Peak workload, capacity assumptions, cost case, and load-test scenario use compatible assumptions.
+[ ] Every target has a measurement or test; planned evidence is identified as pending.
+
+30–45 minutes — Check safety
+[ ] Two competing customers cannot both acquire or confirm the same fixed resource-slot.
+[ ] A repeated confirmation cannot cause an unsafe repeat charge; an unknown payment outcome has a reconciliation path.
+[ ] Record the enforcing mechanism, customer-visible outcome, test, and affected files for each path.
+[ ] Treat either unsafe path as a blocker regardless of score.
+
+45–55 minutes — Score with file references
+Requirements and estimates: ___/15; evidence: ______
+API and data: ___/20; evidence: ______
+Correctness and failure handling: ___/25; evidence: ______
+Performance, scaling, and cost: ___/20; evidence: ______
+Communication: ___/20; evidence: ______
+TOTAL: ___/100. Suggested pass mark: 70/100, subject to correction of safety blockers.
+
+55–70 minutes — Defend
+[ ] Deliver a timed ten-minute explanation covering scope, architecture, correctness, API/data, capacity/cost, reliability/validation, rejected alternative, and growth trigger.
+[ ] Point to supporting artifacts. Note sections that overrun and rehearse them again.
+
+70–85 minutes — Peer challenges and revision
+[ ] Obtain three scenario-based questions and answer each in writing.
+[ ] For each answer, state the current design, risk, change if needed, and validating test or artifact.
+[ ] Revise source documents first; update dependent diagrams, decisions, defense notes, and responses.
+
+85–90 minutes — Hand over
+[ ] Archive contains the README, diagrams, four decision records, and review responses.
+[ ] List and test the archive; arrange delivery of the archive and ten-minute defense.
+[ ] Retain reviewer comments with the revision. Do not close a blocker without correcting the design.
+
+Verified course plan date: 2026-10-27

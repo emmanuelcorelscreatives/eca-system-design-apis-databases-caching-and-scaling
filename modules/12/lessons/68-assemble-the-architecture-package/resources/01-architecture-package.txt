@@ -1,0 +1,215 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 68: Assemble the Architecture Package
+Resource: architecture-package.txt
+Purpose: Eight paste-ready Mermaid definitions and a cross-view ownership check.
+
+Paste ONE definition at a time into the Code panel at mermaid.live. Keep each definition as a separate text file when saving your package.
+
+CONTEXT
+flowchart LR
+    Customer["Customer"]
+    Operator["Operator"]
+    System["Booking System"]
+    Payments["Payment Provider"]
+    Email["Email Provider"]
+    Customer -- "requests bookings" --> System
+    Operator -- "manages listings" --> System
+    System -- "requests payment" --> Payments
+    System -- "sends confirmations for delivery" --> Email
+
+COMPONENTS
+flowchart LR
+    Customer["Customer"]
+    Operator["Operator"]
+    Payments["Payment Provider"]
+    Email["Email Provider"]
+    subgraph System ["Booking System"]
+        subgraph API ["Booking API"]
+            Handler["Request Handler"]
+            Catalog["Catalog Module"]
+            Booking["Booking Module"]
+            Adapter["Payment Adapter"]
+            Publisher["Outbox Publisher"]
+        end
+        DB["Booking DB"]
+        Queue["Event Queue"]
+        Worker["Notification Worker"]
+    end
+    Customer -- "HTTPS booking and search" --> Handler
+    Operator -- "HTTPS listing management" --> Handler
+    Handler -- "listing requests" --> Catalog
+    Handler -- "hold and booking requests" --> Booking
+    Catalog -- "SQL: listing records" --> DB
+    Booking -- "SQL: slots, holds, bookings, payment attempts, outbox" --> DB
+    Booking -- "payment request" --> Adapter
+    Adapter -- "HTTPS payment request" --> Payments
+    Payments -- "HTTPS callback" --> Handler
+    Publisher -- "SQL: read and mark outbox" --> DB
+    Publisher -- "publish event" --> Queue
+    Queue -- "deliver event" --> Worker
+    Worker -- "SQL: own delivery receipts" --> DB
+    Worker -- "HTTPS confirmation" --> Email
+
+DEPLOYMENT
+flowchart LR
+    Customer["Customer"]
+    Operator["Operator"]
+    Payments["Payment Provider"]
+    Email["Email Provider"]
+    subgraph System ["Booking System"]
+        Edge["Edge Router"]
+        subgraph A ["Zone A"]
+            API1["Booking API instance 1"]
+            DB["Booking DB primary: single writer"]
+        end
+        subgraph B ["Zone B"]
+            API2["Booking API instance 2"]
+            Worker["Notification Worker"]
+        end
+        Queue["Event Queue: managed-service failure domain"]
+    end
+    Customer -- "HTTPS" --> Edge
+    Operator -- "HTTPS" --> Edge
+    Payments -- "HTTPS callback" --> Edge
+    Edge -- "HTTPS" --> API1
+    Edge -- "HTTPS" --> API2
+    API1 -- "SQL" --> DB
+    API2 -- "SQL" --> DB
+    API1 -- "HTTPS payment" --> Payments
+    API2 -- "HTTPS payment" --> Payments
+    API1 -- "publish event" --> Queue
+    API2 -- "publish event" --> Queue
+    Queue -- "deliver event" --> Worker
+    Worker -- "SQL: delivery receipts" --> DB
+    Worker -- "HTTPS confirmation" --> Email
+
+SUCCESSFUL BOOKING
+sequenceDiagram
+    actor Customer
+    participant API as Booking API
+    participant Booking as Booking Module
+    participant DB as Booking DB
+    participant Adapter as Payment Adapter
+    participant Payments as Payment Provider
+    participant Publisher as Outbox Publisher
+    participant Queue as Event Queue
+    participant Worker as Notification Worker
+    participant Email as Email Provider
+    Customer->>API: Request hold for resource-slot
+    API->>Booking: Create hold
+    Booking->>DB: Atomically claim slot and record hold
+    DB-->>Booking: Hold committed
+    Booking-->>API: Hold accepted
+    API-->>Customer: Hold response
+    Customer->>API: Confirm hold
+    API->>Booking: Confirm booking
+    Booking->>Adapter: Request payment
+    Adapter->>Payments: HTTPS payment request
+    Payments-->>Adapter: Accepted result
+    Adapter-->>Booking: Accepted result
+    Booking->>DB: Commit confirmed booking and outbox event together
+    DB-->>Booking: Commit succeeded
+    Booking-->>API: Booking confirmed
+    API-->>Customer: Confirmed response
+    Publisher->>DB: Read committed outbox event
+    DB-->>Publisher: Event
+    Publisher->>Queue: Publish event
+    Queue-->>Publisher: Accepted
+    Publisher->>DB: Mark outbox event published
+    Queue->>Worker: Deliver event
+    Worker->>DB: Check delivery receipt
+    DB-->>Worker: No receipt
+    Worker->>Email: Send confirmation
+    Email-->>Worker: Accepted
+    Worker->>DB: Record delivery receipt
+    Worker->>Queue: Acknowledge event
+
+COMPETING CUSTOMERS
+sequenceDiagram
+    actor A as Customer A
+    actor B as Customer B
+    participant API as Booking API
+    participant Booking as Booking Module
+    participant DB as Booking DB
+    A->>API: Request hold for slot S
+    B->>API: Request hold for slot S
+    API->>Booking: Claim S for A
+    Booking->>DB: Conditional claim and hold for A
+    DB-->>Booking: Committed for A
+    Booking-->>API: A has hold
+    API-->>A: Hold accepted
+    API->>Booking: Claim S for B
+    Booking->>DB: Conditional claim and hold for B
+    DB-->>Booking: Claim rejected; S has an owner
+    Booking-->>API: Conflict
+    API-->>B: Conflict; no hold
+
+PAYMENT UNCERTAINTY
+sequenceDiagram
+    actor Customer
+    participant API as Booking API
+    participant Booking as Booking Module
+    participant Adapter as Payment Adapter
+    participant Payments as Payment Provider
+    participant DB as Booking DB
+    Customer->>API: Confirm existing hold
+    API->>Booking: Start confirmation
+    Booking->>DB: Record pending payment attempt
+    Booking->>Adapter: Request payment
+    Adapter->>Payments: HTTPS payment request
+    Note over Adapter,Payments: Response deadline passes; outcome unknown
+    Adapter-->>Booking: Timeout; outcome unknown
+    Booking->>DB: Keep payment pending
+    Booking-->>API: Pending
+    API-->>Customer: Pending response
+    Payments->>API: HTTPS callback with payment result
+    API->>Adapter: Verify provider result
+    Adapter-->>Booking: Verified result
+    Booking->>DB: Check authoritative hold and payment attempt
+    alt Hold still valid and payment accepted
+        Booking->>DB: Commit confirmation and outbox event together
+    else Hold expired
+        Booking->>DB: Record result needing resolution; do not claim slot
+    end
+
+EVENT RECOVERY
+sequenceDiagram
+    participant Publisher as Outbox Publisher
+    participant DB as Booking DB
+    participant Queue as Event Queue
+    participant Worker as Notification Worker
+    participant Email as Email Provider
+    Publisher->>DB: Read committed outbox event E
+    DB-->>Publisher: Event E is not marked published
+    Publisher->>Queue: Publish E
+    Queue-->>Publisher: Accepted
+    Note over Publisher: Stops before marking E published
+    Publisher->>DB: After restart, read E again
+    DB-->>Publisher: E is not marked published
+    Publisher->>Queue: Publish E again
+    Queue-->>Publisher: Accepted
+    Publisher->>DB: Mark E published
+    Queue->>Worker: First delivery of E
+    Worker->>DB: Look up delivery receipt for E
+    DB-->>Worker: No receipt
+    Worker->>Email: Send confirmation
+    Email-->>Worker: Accepted
+    Worker->>DB: Record delivery receipt for E
+    Worker->>Queue: Acknowledge first delivery
+    Queue->>Worker: Duplicate delivery of E
+    Worker->>DB: Look up delivery receipt for E
+    DB-->>Worker: Receipt exists
+    Worker->>Queue: Acknowledge without another send
+
+CROSS-VIEW CHECK
+- Booking System is the same boundary in the context, component, and deployment views.
+- Booking API is one named application in the component view and has two instances in deployment.
+- Booking Module owns inventory claims, holds, bookings, payment-attempt records, and booking-event outbox records in Booking DB.
+- Notification Worker owns delivery receipts, not bookings, in Booking DB.
+- Outbox Publisher communicates with Notification Worker through Event Queue.
+- Payment Provider and Email Provider remain outside Booking System in every view.
+- A successful response, conflict, timeout, or duplicate event in a sequence uses only components and connections shown elsewhere.
+- The single Booking DB primary is not represented as a zone-failure-tolerant writer.
+
+Reference grounding for the diagram conventions and editor behavior: system context and its external actors ([c4model.com](https://c4model.com/diagrams/system-context?utm_source=openai)); component boundaries and responsibilities ([c4model.com](https://c4model.com/diagrams/component?utm_source=openai)); deployment instances and nodes ([c4model.com](https://c4model.com/diagrams/deployment?utm_source=openai)); Mermaid flowchart syntax ([mermaid.js.org](https://mermaid.js.org/syntax/flowchart.html?utm_source=openai)); Mermaid sequence syntax ([mermaid.js.org](https://mermaid.js.org/syntax/sequenceDiagram?utm_source=openai)); Live Editor code, preview, and export behavior ([mermaid.js.org](https://mermaid.js.org/intro/getting-started?utm_source=openai)).
+
+Verified course plan date: 2026-10-27

@@ -1,0 +1,24 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 9: Estimate Storage and Network Transfer
+Resource: Storage and transfer calculation worksheet
+Purpose: Recreate the demonstrated calculations and keep storage overhead assumptions separate from raw records.
+
+Use decimal units: 1 KB = 1,000 bytes; 1 MB = 1,000 KB; 1 GB = 1,000,000 KB. Enter the following labels, values, and formulas in Google Sheets.
+
+A1 Bookings/day | B1 10000
+A2 KB/booking | B2 2
+A3 Days | B3 365
+A4 Browse responses/day | B4 100000
+A5 KB/response | B5 10
+A6 Peak responses/second | B6 100
+A8 Booking MB/day | B8 =B1*B2/1000 | expected 20
+A9 Booking MB/30 days | B9 =B8*30 | expected 600
+A10 Booking GB/year | B10 =B1*B2*B3/1000000 | expected 7.3
+A11 Browse GB/day | B11 =B4*B5/1000000 | expected 1
+A12 Browse GB/30 days | B12 =B11*30 | expected 30
+A13 Browse GB/year | B13 =B4*B5*B3/1000000 | expected 365
+A14 Peak MB/second | B14 =B6*B5/1000 | expected 1
+A15 Peak MB/minute | B15 =B14*60 | expected 60
+
+Keep separate estimate lines for indexes, payment records, a replica, backups, and logs. For each, record the assumed quantity, average size or measured footprint, units, retention period, and the date or window the total represents. Do not add daily growth to occupied space at a particular date. The browse figures count assumed response payload delivered to customers; record request traffic, protocol overhead, compression, and internal transfer separately if your chosen measurement boundary requires them.
+
+Verified course plan date: 2026-10-27

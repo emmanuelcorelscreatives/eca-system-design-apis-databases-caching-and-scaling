@@ -1,0 +1,13 @@
+groups:
+  - name: booking
+    interval: 1m
+    rules:
+      - alert: BookingConfirmationFailures
+        expr: booking_confirmation_failure_ratio_5m{service="booking"} > 0.05 and booking_confirmation_attempts_5m{service="booking"} >= 100
+        for: 5m
+        labels:
+          severity: page
+          team: booking
+        annotations:
+          summary: Booking confirmations failing
+          first_action: Check confirmation error rate by route, then inspect database and payment dependency health.

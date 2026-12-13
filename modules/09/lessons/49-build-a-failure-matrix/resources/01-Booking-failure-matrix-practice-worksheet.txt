@@ -1,0 +1,21 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 49: Build a Failure Matrix
+Resource: Booking failure matrix practice worksheet
+Purpose: A tab-separated example you can paste into a spreadsheet and extend. Google documents the spreadsheet workflow; PostgreSQL documents distinct database error conditions; Redis documents cache-read fallback; RabbitMQ documents uncertain publisher confirmations; Stripe documents payment-request errors and idempotency. ([support.google.com](https://support.google.com/docs/answer/6000292?hl=en&utm_source=openai))
+
+Dependency	Observation	Class	Outcome now	Decisive check
+Application	validation rejects malformed slot	Permanent	no new hold	inspect validation response
+Application	response lost after booking commit	Ambiguous	may be booked	read booking by request identifier
+Database	connection refused before write starts	Transient	no write from this attempt	confirm operation did not begin
+Database	slot unique constraint rejected	Permanent	not allocated to this customer	read authoritative slot owner
+Database	connection lost around commit	Ambiguous	committed or rolled back	read booking by request identifier
+Cache	Redis read connection error	Transient	search may use origin if capacity allows	observe fallback and origin capacity
+Queue	broker unavailable; outbox pending	Transient	booking stored; notification delayed	confirm booking and outbox records
+Queue	publisher confirm lost	Ambiguous	event may already be queued	check outbox and event identifier
+Network	disconnect before request sent	Transient	remote did not receive this attempt	confirm request was not sent
+Network	connection drops after payment request sent	Ambiguous	payment may have happened	retrieve payment by stable reference
+Provider	card-declined response	Permanent	payment attempt failed	inspect decline result
+Provider	invalid credentials rejected	Permanent	request rejected	confirm authentication rejection
+Provider	payment request times out without response	Ambiguous	payment unknown	retrieve payment by stable reference
+				
+
+Verified course plan date: 2026-10-27

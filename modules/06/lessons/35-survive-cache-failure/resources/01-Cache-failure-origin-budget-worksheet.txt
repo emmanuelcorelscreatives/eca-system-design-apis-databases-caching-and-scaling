@@ -1,0 +1,35 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 35: Survive Cache Failure
+Resource: Cache-failure origin budget worksheet
+Purpose: Calculate database-facing demand after cache loss and record a bounded search response.
+
+Fill in rates for the same peak measurement window.
+
+Peak searches per second: ______
+Other protected database work units per second: ______
+Database work units per cache-miss search: ______
+Measured safe database work units per second: ______
+Headroom reserved per second: ______
+
+For each hit rate, calculate:
+Search database work = peak searches × (1 − hit rate) × work units per miss.
+Total database work = search database work + other protected work.
+
+Hit rate | Search database work | Total database work | Under safe capacity?
+Normal: ______ | ______ | ______ | ______
+Reduced: ______ | ______ | ______ | ______
+Zero: 0% | ______ | ______ | ______
+
+Zero-hit search budget in work units per second = safe capacity − protected work − headroom: ______
+If each search miss costs one unit, maximum admitted searches per second at zero hits: ______
+Searches kept off the database path per second at zero hits: ______
+
+Degraded-response decision:
+Where is the shared admission gate, and can it run while the cache is down? ______
+What inexpensive information remains available without a live search? ______
+What happens when search admission is exhausted? ______
+Which database health observations cause you to lower admission? ______
+What observations allow a gradual increase during recovery? ______
+
+Worked example: 1,200 searches/s; 80 protected units/s; one unit per miss; 500 safe units/s; 70 units/s headroom. At 90%, 70%, and 0% hits, total work is 200, 440, and 1,280 units/s respectively. Zero-hit search budget is 500 − 80 − 70 = 350 units/s. At zero hits, 350 searches/s can be admitted under this simplified cost assumption, and 850 searches/s must avoid the database query. Treat all sample capacity and cost figures as worksheet assumptions until measured for your system.
+
+Verified course plan date: 2026-10-27

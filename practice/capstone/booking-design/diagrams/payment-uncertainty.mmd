@@ -1,0 +1,26 @@
+sequenceDiagram
+    actor Customer
+    participant API as Booking API
+    participant Booking as Booking Module
+    participant Adapter as Payment Adapter
+    participant Payments as Payment Provider
+    participant DB as Booking DB
+    Customer->>API: Confirm existing hold
+    API->>Booking: Start confirmation
+    Booking->>DB: Record pending payment attempt
+    Booking->>Adapter: Request payment
+    Adapter->>Payments: HTTPS payment request
+    Note over Adapter,Payments: Response deadline passes; outcome unknown
+    Adapter-->>Booking: Timeout; outcome unknown
+    Booking->>DB: Keep payment pending
+    Booking-->>API: Pending
+    API-->>Customer: Pending response
+    Payments->>API: HTTPS callback with payment result
+    API->>Adapter: Verify provider result
+    Adapter-->>Booking: Verified result
+    Booking->>DB: Check authoritative hold and payment attempt
+    alt Hold still valid and payment accepted
+        Booking->>DB: Commit confirmation and outbox event together
+    else Hold expired
+        Booking->>DB: Record result needing resolution; do not claim slot
+    end

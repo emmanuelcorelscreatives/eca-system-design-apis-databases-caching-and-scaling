@@ -1,0 +1,15 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 7: Estimate Average and Peak Traffic
+Resource: Booking traffic rate worksheet
+Purpose: Reproduce the four daily counts, average rates, and planning peaks.
+
+In Google Sheets, enter these labels and values: A2 Daily active users; B2 100000. A3 Browse requests per user per day; B3 20. A4 Hold requests per day; B4 20000. A5 Confirmation fraction of holds; B5 0.6. A6 Expiry-check jobs per hold; B6 1. A7 Message jobs per confirmation; B7 1. A8 Peak multiplier; B8 10. A9 Seconds per day; B9 86400.
+
+A11 Work category; B11 Daily operations; C11 Average per second; D11 Peak per second.
+A12 Browse requests; B12 =B2*B3; C12 =B12/$B$9; D12 =C12*$B$8.
+A13 Hold requests; B13 =B4; C13 =B13/$B$9; D13 =C13*$B$8.
+A14 Confirmation requests; B14 =B4*B5; C14 =B14/$B$9; D14 =C14*$B$8.
+A15 Background jobs; B15 =B4*B6+B14*B7; C15 =B15/$B$9; D15 =C15*$B$8.
+
+Display C12:D15 to two decimal places without rounding the formulas. Expected displayed rows, in daily / average / peak order: browsing 2,000,000 / 23.15 requests per second / 231.48 requests per second; holds 20,000 / 0.23 requests per second / 2.31 requests per second; confirmations 12,000 / 0.14 requests per second / 1.39 requests per second; background 32,000 / 0.37 jobs per second / 3.70 jobs per second. Each peak is a ten-times planning estimate, not a measured peak.
+
+Verified course plan date: 2026-10-27

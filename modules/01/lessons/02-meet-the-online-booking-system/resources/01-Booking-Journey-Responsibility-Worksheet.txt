@@ -1,0 +1,109 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 2: Meet the Online Booking System
+Resource: Booking Journey Responsibility Worksheet
+Purpose: Practice mapping a booking journey and assigning each action and decision to the correct participant.
+
+BOOKING JOURNEY RESPONSIBILITY WORKSHEET
+
+Scenario
+A customer books a one-hour appointment from a business that publishes fixed time slots. Each slot is one inventory unit. A selected slot may be held temporarily while payment is completed. Booking-state changes are recorded through one authoritative write region.
+
+Participants
+1. Customer
+2. Booking system
+3. Operator
+4. Payment provider
+
+Instructions
+For each step, record what each participant does. If a participant has no action in that step, write “None.” Then record the booking or slot state visible after the step.
+
+STEP 1 — Publish the offering
+Customer action:
+Booking-system action:
+Operator action:
+Payment-provider action:
+Resulting state:
+
+STEP 2 — Search
+Customer action:
+Booking-system action:
+Operator action:
+Payment-provider action:
+Resulting state:
+
+STEP 3 — Select a slot
+Customer action:
+Booking-system action:
+Operator action:
+Payment-provider action:
+Resulting state:
+
+STEP 4 — Create a temporary hold
+Customer action:
+Booking-system action:
+Operator action:
+Payment-provider action:
+Resulting state:
+
+STEP 5 — Attempt payment
+Customer action:
+Booking-system action:
+Operator action:
+Payment-provider action:
+Resulting state:
+
+STEP 6 — Confirm the booking
+Customer action:
+Booking-system action:
+Operator action:
+Payment-provider action:
+Resulting state:
+
+STEP 7 — Fulfill the booking
+Customer action:
+Booking-system action:
+Operator action:
+Payment-provider action:
+Resulting state:
+
+STEP 8 — Request cancellation
+Customer action:
+Booking-system action:
+Operator action:
+Payment-provider action:
+Resulting state:
+
+RESPONSIBILITY CHECK
+For each statement, name the primary owner.
+
+A. Chooses the search criteria:
+B. Defines the available service and fixed slots:
+C. Creates and expires the temporary hold:
+D. Processes the external payment:
+E. Owns the final booking status:
+F. Defines the cancellation policy:
+G. Requests a cancellation:
+H. Applies the cancellation policy to the booking:
+I. Processes a refund when requested:
+J. Fulfills the confirmed appointment:
+
+SELF-CHECK ANSWER KEY
+
+Step 1: The operator publishes the service, fixed slots, price, and cancellation policy. The booking system records or references the offering. The resulting slots are available for discovery.
+
+Step 2: The customer submits search criteria. The booking system returns matching listings and slots. The operator and payment provider have no direct action in the search request.
+
+Step 3: The customer selects a slot. The booking system receives the request. Selection alone does not give the customer ownership of the slot.
+
+Step 4: The booking system creates a bounded hold with an expiration time in the authoritative booking records. The slot state becomes held.
+
+Step 5: The booking system supplies the amount and booking reference. The customer authorizes payment. The payment provider processes the attempt and reports an outcome. The operator does not determine payment success.
+
+Step 6: After a successful payment outcome and a valid hold, the booking system records the booking as confirmed. The customer and operator receive confirmation.
+
+Step 7: The operator fulfills the confirmed appointment. The booking system retains the booking record.
+
+Step 8: The customer requests cancellation. The operator owns the cancellation policy. The booking system applies that policy and records the resulting state. The payment provider processes a refund if the booking system requests one.
+
+Responsibility check: A Customer; B Operator; C Booking system; D Payment provider; E Booking system; F Operator; G Customer; H Booking system; I Payment provider; J Operator.
+
+Verified course plan date: 2026-10-27

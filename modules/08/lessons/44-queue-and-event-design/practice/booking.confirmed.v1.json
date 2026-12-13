@@ -1,0 +1,9 @@
+{
+  "eventType": "booking.confirmed.v1",
+  "eventId": "evt-1042",
+  "correlationId": "req-784",
+  "occurredAt": "2026-01-15T14:30:00Z",
+  "data": {
+    "bookingId": "b-420"
+  }
+}

@@ -1,0 +1,65 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 22: Design Useful Indexes
+Resource: Booking query-to-index practice
+Purpose: Run the demonstrated PostgreSQL definitions and document the query served by each index.
+
+Run in one psql session connected to a PostgreSQL database where you can create temporary tables. The tables contain no rows, so use this exercise to inspect definitions, not to benchmark performance.
+
+CREATE TEMP TABLE listings (
+  id bigint PRIMARY KEY,
+  city text NOT NULL,
+  published boolean NOT NULL,
+  updated_at timestamptz NOT NULL,
+  title text NOT NULL
+);
+CREATE TEMP TABLE slots (
+  id bigint PRIMARY KEY,
+  listing_id bigint NOT NULL REFERENCES listings(id),
+  status text NOT NULL,
+  starts_at timestamptz NOT NULL
+);
+CREATE TEMP TABLE bookings (
+  id bigint PRIMARY KEY,
+  listing_id bigint NOT NULL REFERENCES listings(id),
+  customer_id bigint NOT NULL,
+  created_at timestamptz NOT NULL
+);
+
+-- Query A: published listings in one city, newest updates first.
+SELECT id, title
+FROM listings
+WHERE city = 'Boston' AND published = true
+ORDER BY updated_at DESC, id DESC
+LIMIT 20;
+CREATE INDEX listings_city_published_recent_idx
+ON listings (city, published, updated_at DESC, id DESC);
+
+-- Query B: open slots for one listing within a time window.
+SELECT id, starts_at
+FROM slots
+WHERE listing_id = 42
+  AND status = 'open'
+  AND starts_at >= TIMESTAMPTZ '2026-11-01 00:00:00+00'
+  AND starts_at < TIMESTAMPTZ '2026-11-08 00:00:00+00'
+ORDER BY starts_at
+LIMIT 30;
+CREATE INDEX slots_listing_status_start_idx
+ON slots (listing_id, status, starts_at);
+
+-- Query C: recent bookings for one customer, joined to listing titles.
+SELECT b.id, b.created_at, l.title
+FROM bookings b
+JOIN listings l ON l.id = b.listing_id
+WHERE b.customer_id = 7
+ORDER BY b.created_at DESC, b.id DESC
+LIMIT 20;
+CREATE INDEX bookings_customer_recent_idx
+ON bookings (customer_id, created_at DESC, id DESC);
+
+-- In psql, inspect the definitions:
+\d listings
+\d slots
+\d bookings
+
+For each proposed index, fill in: query served; equality filters; range filter, if any; requested order; join lookup, if any; useful leading-column prefix; and likely storage or write cost. Then consider this separate operator query: SELECT id, customer_id FROM bookings WHERE listing_id = 42; Explain why the customer-history index is not its natural starting point. Do not add an index for that operator query unless its expected use justifies one.
+
+Verified course plan date: 2026-10-27

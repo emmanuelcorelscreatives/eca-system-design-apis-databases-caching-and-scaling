@@ -1,0 +1,17 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 21: Choose Relational and Non-Relational Stores
+Resource: Booking store comparison
+Purpose: Apply the lesson’s workload-and-integrity test to a primary-store choice.
+
+Example workload: Search listings by city and show candidate slots; retrieve one customer's booking history; find the customer associated with a slot; accept at most one active owner for a slot. Treat displayed availability as a read, not proof that a later claim will succeed.
+
+Relational — PostgreSQL: Related tables support joins across listings, slots, customers, and claims. Foreign keys and a primary key on an active claim's slot identifier express useful integrity rules. Transactions support all-or-nothing multi-record changes. Evaluate query performance and the work of operating the database.
+
+Document — MongoDB: Related data read together can live in one document; single-document writes are atomic, and multi-document transactions are supported. Evaluate independently changing data, document growth, customer-history access, duplicated data, and how relationships are maintained.
+
+Key-value — Redis: A known key gives direct access to its value, and Redis provides atomic and conditional commands. Evaluate the additional structures required for city search and customer history, the rules needed to keep those structures aligned, and the persistence settings appropriate to authoritative data.
+
+Example recommendation: Start with PostgreSQL as the primary booking store. Add a document or key-value store only for a specified access pattern whose benefit justifies another operated system and another copy of data.
+
+For your own design, fill in: Most frequent reads: ______. Writes that must be correct together: ______. Rules the proposed store enforces directly: ______. Rules the application must enforce: ______. Added backup, recovery, monitoring, or synchronization work: ______. Primary-store choice and reason: ______.
+
+Verified course plan date: 2026-10-27

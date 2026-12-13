@@ -1,0 +1,39 @@
+sequenceDiagram
+    actor Customer
+    participant API as Booking API
+    participant Booking as Booking Module
+    participant DB as Booking DB
+    participant Adapter as Payment Adapter
+    participant Payments as Payment Provider
+    participant Publisher as Outbox Publisher
+    participant Queue as Event Queue
+    participant Worker as Notification Worker
+    participant Email as Email Provider
+    Customer->>API: Request hold for resource-slot
+    API->>Booking: Create hold
+    Booking->>DB: Atomically claim slot and record hold
+    DB-->>Booking: Hold committed
+    Booking-->>API: Hold accepted
+    API-->>Customer: Hold response
+    Customer->>API: Confirm hold
+    API->>Booking: Confirm booking
+    Booking->>Adapter: Request payment
+    Adapter->>Payments: HTTPS payment request
+    Payments-->>Adapter: Accepted result
+    Adapter-->>Booking: Accepted result
+    Booking->>DB: Commit confirmed booking and outbox event together
+    DB-->>Booking: Commit succeeded
+    Booking-->>API: Booking confirmed
+    API-->>Customer: Confirmed response
+    Publisher->>DB: Read committed outbox event
+    DB-->>Publisher: Event
+    Publisher->>Queue: Publish event
+    Queue-->>Publisher: Accepted
+    Publisher->>DB: Mark outbox event published
+    Queue->>Worker: Deliver event
+    Worker->>DB: Check delivery receipt
+    DB-->>Worker: No receipt
+    Worker->>Email: Send confirmation
+    Email-->>Worker: Accepted
+    Worker->>DB: Record delivery receipt
+    Worker->>Queue: Acknowledge event

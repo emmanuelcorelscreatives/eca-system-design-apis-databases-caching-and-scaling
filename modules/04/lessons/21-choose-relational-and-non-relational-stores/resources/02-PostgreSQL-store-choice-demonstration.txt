@@ -1,0 +1,23 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 21: Choose Relational and Non-Relational Stores
+Resource: PostgreSQL store-choice demonstration
+Purpose: Reproduce the small relational example in one PostgreSQL session without changing permanent tables.
+
+Run the following SQL in one PostgreSQL session connected to a database where you can create temporary tables. Reconnect for a fresh run; temporary tables belong to the session.
+
+CREATE TEMP TABLE listings (listing_id text PRIMARY KEY, city text NOT NULL, title text NOT NULL);
+CREATE TEMP TABLE slots (slot_id text PRIMARY KEY, listing_id text NOT NULL REFERENCES listings(listing_id), starts_at timestamptz NOT NULL);
+CREATE TEMP TABLE customers (customer_id text PRIMARY KEY);
+CREATE TEMP TABLE active_claims (slot_id text PRIMARY KEY REFERENCES slots(slot_id), customer_id text NOT NULL REFERENCES customers(customer_id));
+
+INSERT INTO listings VALUES ('L1','Boston','Studio tour');
+INSERT INTO slots VALUES ('S1','L1','2026-11-03 15:00:00+00');
+INSERT INTO customers VALUES ('C1'),('C2');
+
+SELECT s.slot_id, l.title, s.starts_at FROM slots s JOIN listings l ON s.listing_id = l.listing_id WHERE l.city = 'Boston' AND NOT EXISTS (SELECT 1 FROM active_claims a WHERE a.slot_id = s.slot_id);
+
+INSERT INTO active_claims VALUES ('S1','C1') ON CONFLICT (slot_id) DO NOTHING RETURNING slot_id;
+INSERT INTO active_claims VALUES ('S1','C2') ON CONFLICT (slot_id) DO NOTHING RETURNING slot_id;
+
+Check: On a fresh sequential run, the first claim insert returns S1. The second returns no inserted slot identifier. No returned identifier means the attempted claim did not succeed. The active_claims table represents current claims for this comparison; it does not specify a complete booking lifecycle.
+
+Verified course plan date: 2026-10-27

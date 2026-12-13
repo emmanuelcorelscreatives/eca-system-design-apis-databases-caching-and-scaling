@@ -1,0 +1,36 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 62: Read Replicas, Partitioning and Sharding
+Resource: Partition-pruning practice
+Purpose: Repeat the disposable PostgreSQL demonstration in a single psql session and compare date-filtered and customer-filtered plans.
+
+Run all commands in the same PostgreSQL session:
+
+CREATE TEMP TABLE history_demo (
+  booking_id bigint,
+  created_at date NOT NULL,
+  customer_id bigint
+) PARTITION BY RANGE (created_at);
+
+CREATE TEMP TABLE history_demo_oct PARTITION OF history_demo
+  FOR VALUES FROM ('2026-10-01') TO ('2026-11-01');
+CREATE TEMP TABLE history_demo_nov PARTITION OF history_demo
+  FOR VALUES FROM ('2026-11-01') TO ('2026-12-01');
+
+INSERT INTO history_demo (booking_id, created_at, customer_id)
+VALUES (101, '2026-10-10', 7), (102, '2026-11-03', 7);
+
+SELECT booking_id, tableoid::regclass
+FROM history_demo
+ORDER BY booking_id;
+
+EXPLAIN (COSTS OFF)
+SELECT booking_id FROM history_demo
+WHERE created_at >= DATE '2026-10-01'
+  AND created_at < DATE '2026-11-01';
+
+EXPLAIN (COSTS OFF)
+SELECT booking_id FROM history_demo
+WHERE customer_id = 7;
+
+Inspect which partitions appear in each plan. This tiny sample demonstrates routing and pruning, not a performance gain. The temporary tables disappear when the session ends.
+
+Verified course plan date: 2026-10-27

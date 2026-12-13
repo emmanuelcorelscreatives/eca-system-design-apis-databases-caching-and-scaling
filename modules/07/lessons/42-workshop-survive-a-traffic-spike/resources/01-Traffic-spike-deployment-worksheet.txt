@@ -1,0 +1,67 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 42: Workshop: Survive a Traffic Spike
+Resource: Traffic-spike deployment worksheet
+Purpose: Create and review normal and peak diagrams using consistent demand assumptions and explicit shared-service limits.
+
+WORKSHOP PLAN — 45 MINUTES
+5 minutes: choose normal demand and peak multiplier.
+12 minutes: draw the normal deployment and mark shared components.
+10 minutes: draw the peak deployment using the same components.
+10 minutes: calculate pod counts and add admission limits.
+8 minutes: review session continuity, draining, overload response, and assumptions to test.
+
+WORKED INPUTS — ASSUMPTIONS, NOT MEASUREMENTS
+                         Normal/s   Peak/s
+Browsing                    90       360
+Availability                20        80
+Hold attempts                8        32
+Confirmations                2         8
+Total                      120       480
+
+Planning capacity: 40 requests/s per pod for this mix; operating target: 24 requests/s per pod. Normal: ceil(120/24) = 5 pods. Peak: ceil(480/24) = 20 pods. Pod range: minimum 5, maximum 20. Count incoming requests, including overload rejections, over a 60-second window. Proposed desired pods: clamp(ceil(incoming requests per second / 24), 5, 20). At 300 requests/s: ceil(300/24) = 13. After demand remains below a lower pod target for 10 minutes, remove at most one pod every 2 minutes. Verify that compute can place 20 pods across two zones.
+
+NORMAL DIAGRAM — paste into the Mermaid Live Editor Code panel
+flowchart LR
+  C[Customers] --> E[Edge and load balancer]
+  E --> A[Booking API zone A 3 pods]
+  E --> B[Booking API zone B 2 pods]
+  A --> K[Shared cache]
+  B --> K
+  A --> D[Database single writer]
+  B --> D
+  A --> P[Payment provider]
+  B --> P
+  H[Autoscaler 5 to 20 pods total] -.-> A
+  H -.-> B
+
+PEAK DIAGRAM — paste separately into the Code panel
+flowchart LR
+  C[Customers] --> E[Edge and load balancer]
+  E --> A[Booking API zone A 10 pods]
+  E --> B[Booking API zone B 10 pods]
+  A --> K[Shared cache]
+  B --> K
+  A --> D[Database single writer]
+  B --> D
+  A --> P[Payment provider]
+  B --> P
+  S[60 second incoming rate divided by 24 rounded up] -.-> H[Autoscaler 5 to 20 pods total]
+  H -.-> A
+  H -.-> B
+  L[Booking admission 50 transactions per second] -.-> A
+  L -.-> B
+  R[Read misses 60 per second] -.-> K
+  Q[Provider calls 10 per second] -.-> P
+
+DRAINING VARIANT — change these peak-diagram lines for the removal check
+  E --> A[Booking API zone A 10 serving pods]
+  E --> B[Booking API zone B 9 serving pods]
+  X[Booking API zone B 1 draining pod] -.-> B
+Replace the original two edge-to-API lines with the first two lines above; add the X line. Do not draw an edge-to-X traffic arrow. When demand still requires 20 serving pods, do not begin this removal.
+
+SHARED LIMITS TO REVIEW
+Booking transactions: assumed safe budget 50/s across all pods; peak hold attempts plus confirmations = 40/s. Read misses reaching the database: proposed budget 60/s. Provider confirmation calls: proposed budget 10/s. Database connections: at most 2 per pod gives 40 at peak; assume 20 more are reserved outside the app pool within a 60-connection allocation. Validate every budget with the actual workload and dependency limits. Reject excess work with a clear retryable busy response before it consumes a protected dependency; never report an unsuccessful hold as successful.
+
+HAND-IN CHECK
+Save both diagram sources and the four-category demand table. Confirm that both zones reach the same shared dependencies; a replaced pod does not own sessions, holds, or bookings; new pods receive traffic only when ready; draining pods receive no new traffic; the 20-pod maximum and shared admission limits are explicit. Record the measurement or test needed to replace each assumed capacity number.
+
+Verified course plan date: 2026-10-27

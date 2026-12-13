@@ -1,0 +1,70 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 60: Workshop: Write the Validation Plan
+Resource: Booking validation-plan worksheet
+Purpose: A reusable mapping, dashboard sketch, alert/runbook table, and test matrix for the forty-five-minute assignment.
+
+# Booking validation plan
+
+Replace the example targets with the targets and workload in your design brief. A proposed pass condition is not a test result.
+
+## Requirement and invariant mapping
+
+| Brief ID and exact claim | Metric and denominator, if applicable | Test and workload | Expected outcome and measurement window | Evidence artifact | Instrumentation needed? |
+|---|---|---|---|---|---|
+| R1: Search p95 ≤ 400 ms and p99 ≤ 900 ms at 60 searches/s for 15 min | Search response duration p95 and p99; received searches/s | Representative search mix, offered at 60/s for 15 min | Both percentile limits met and intended rate received throughout the run | Versioned test configuration, result summary, timestamped rate and latency data | Record endpoint durations and counts |
+| R2: ≥ 99% of eligible bookings confirmed within 30 s during the planned peak run | Eligible attempts confirmed within 30 s / all eligible attempts | Peak booking path with controlled payment outcomes | ≥ 99%; eligibility excludes known conflicts and deliberate payment declines | Attempt-level outcomes, state transitions, test setup | Record eligibility and transition times |
+| R3: Completed same-key, same-payload replays do not create another booking | Booking count per key; original and replayed outcomes | Sequential and concurrent replay; separately try a changed payload | One booking; same stored outcome for identical replay; conflict and no new booking for changed payload | Response pairs and authoritative record counts | Associate records and outcomes with the key |
+| R4: ≥ 99% of confirmed bookings have a confirmation notification queued within 60 s | Confirmed bookings queued within 60 s / confirmed bookings | Peak run and controlled worker delay | ≥ 99% over the stated run; retain misses | Confirmation-commit and queue timestamps, event records | Record both timestamps |
+| I1: At most one valid owner per resource-slot | Count of slots with more than one active owner in authoritative records | Repeated two-customer race, hot-slot burst, stale-availability case | Zero duplicate owners after every run; stale case produces a correct conflict | Request traces, final authoritative records, audit output | Query authoritative ownership |
+| [Copy each remaining brief ID and exact claim] | [Observable measure] | [Named test and workload] | [Numerical or unambiguous gate and window] | [Saved artifact] | [Needed signal or none] |
+
+## Dashboard sketch
+
+| Proposed panel | Source and filters | Unit and window | Decision it supports |
+|---|---|---|---|
+| Search received rate | Endpoint request counts; search only | Requests/s; selected time range | Confirm the tested or observed demand |
+| Search p95 and p99 duration | Endpoint duration measurements; search only | Milliseconds; selected time range | Detect tail-latency problems |
+| Eligible booking attempts and confirmation share | Attempt outcomes with the agreed eligibility definition | Attempts and percent; selected time range | Separate demand changes from completion changes |
+| Confirmation queue delay and overdue count | Commit and queue timestamps | Seconds and items; selected time range | Find delayed confirmation work |
+| Booking conflicts | Categorized booking outcomes | Conflicts; selected time range | Give scarce-slot activity context, not proof of single ownership |
+
+## Actionable alerts and first runbook actions
+
+| Alert condition and window | Minimum traffic or other guard | Owner | First diagnostic action | Related claim |
+|---|---|---|---|---|
+| Search p95 > 400 ms for 10 min | Specify a minimum number of search samples before enabling | API on-call | Compare search rate and latency by endpoint; inspect database time | R1 |
+| Eligible-confirmation share below brief target over [window] | Specify a minimum eligible-attempt count | Booking on-call | Separate conflicts, payment outcomes, and internal errors | R2 |
+| Overdue confirmation-queue work exceeds [threshold] for [window] | Define what counts as overdue | Worker on-call | Inspect the oldest queued item and worker progress | R4 |
+| [Condition and duration] | [Guard] | [Named owning role] | [First concrete check] | [Brief ID] |
+
+A test pass window and a live-alert evaluation window may differ. Write both explicitly.
+
+## Test matrix
+
+| Test | Claim IDs | Workload or controlled condition | Pass gate | Evidence to save |
+|---|---|---|---|---|
+| Peak mixed workload | R1, R2 | Representative search and eligible booking mix at brief peak | Both latency percentiles, achieved rate, and eligible-booking share meet their stated gates | Test configuration, results, categorized outcomes |
+| Two-customer contention | I1 | Two distinct customers start together on one free slot; repeat | Zero duplicate owners after every run | Request traces, authoritative audit |
+| Hot-slot burst | I1 | Many distinct customers attempt the same slot | Zero duplicate owners; record successes and correct conflicts | Request traces, authoritative audit |
+| Idempotency replay | R3 | Sequential and concurrent identical replays; changed payload with reused key | One booking; matching stored outcome on identical replay; conflict on changed payload | Response pairs, record counts |
+| Worker delay | R4 | Delay or pause confirmation worker under a recorded test condition | Evaluate queued-within-60-s share against target; retain misses | Commit and queue timestamps, worker state |
+| Stale availability | I1 | Old read shows free; another customer claims slot before attempted booking | Correct conflict and one owner | Old read, responses, authoritative audit |
+| [Additional test] | [Brief IDs] | [Reproducible condition] | [Measurable gate] | [Artifact] |
+
+## Evidence record for each run
+
+Environment: __________  Design/build version: __________  Test configuration version: __________
+Start and end times: __________  Offered and received workload: __________
+Result against each gate: __________  Artifact locations: __________
+Authoritative-state audit, if relevant: __________  Owner reviewing the result: __________
+
+## Forty-five-minute drafting sequence
+
+5 min: Copy every acceptance requirement and invariant from the brief.
+12 min: Complete the mapping, including measurable gates and artifacts.
+8 min: Sketch panels with sources, filters, units, and windows.
+10 min: Add alert conditions, owners, and first runbook actions.
+10 min: Check test coverage, tail latency, contention, and evidence completeness.
+
+Tool-specific grounding: Visual Studio Code supports creating and saving a file from its editor; k6 supports tagged percentile thresholds; Prometheus documents why histogram-based percentiles can be aggregated across instances and how alerting rules define conditions. ([code.visualstudio.com](https://code.visualstudio.com/docs/editing/getting-started/editor-tutorial?utm_source=openai))
+
+Verified course plan date: 2026-10-27

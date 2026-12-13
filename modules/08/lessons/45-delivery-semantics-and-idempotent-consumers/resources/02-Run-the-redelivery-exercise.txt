@@ -1,0 +1,23 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 45: Delivery Semantics and Idempotent Consumers
+Resource: Run the redelivery exercise
+Purpose: Provide the commands and the evidence to check at each step.
+
+Save the accompanying Python resource as demo.py. Run these commands in a fresh working directory with Docker and Python installed.
+
+Terminal 1 — leave running:
+docker run --rm --name rabbitmq -p 5672:5672 rabbitmq:4-management
+
+Terminal 2:
+python -m pip install pika
+python demo.py publish
+python demo.py interrupt
+python demo.py inspect
+python demo.py consume
+python demo.py inspect
+python demo.py consume
+
+Use python3 instead of python where that is your Python command. On Windows, the equivalent launcher form is py -m pip install pika and py demo.py followed by the mode.
+
+Check the observed evidence: the interrupted delivery commits one row before closing the RabbitMQ connection; inspection reads that row from booking_demo.sqlite3; the following delivery encounters the existing primary key and acknowledges; the second inspection still shows one row. This exercise creates a notification job, not an email. Repeating publish with the same sample booking is another way to test the database-enforced business key.
+
+Verified course plan date: 2026-10-27

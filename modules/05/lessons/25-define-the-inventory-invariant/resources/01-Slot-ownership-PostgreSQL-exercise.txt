@@ -1,0 +1,46 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 25: Define the Inventory Invariant
+Resource: Slot ownership PostgreSQL exercise
+Purpose: Reproduce the one-current-owner rule in a disposable PostgreSQL database.
+
+-- Run interactively in psql, in a disposable database.
+CREATE TEMP TABLE slots (
+  slot_id text PRIMARY KEY
+);
+
+CREATE TEMP TABLE current_slot_owners (
+  slot_id text PRIMARY KEY REFERENCES slots(slot_id),
+  customer_id text NOT NULL,
+  state text NOT NULL CHECK (state IN ('held', 'confirmed')),
+  expires_at timestamptz,
+  CHECK (
+    (state = 'held' AND expires_at IS NOT NULL)
+    OR (state = 'confirmed' AND expires_at IS NULL)
+  )
+);
+
+INSERT INTO slots (slot_id)
+VALUES ('room-7-10:00'), ('room-7-10:30');
+
+INSERT INTO current_slot_owners (slot_id, customer_id, state, expires_at)
+VALUES ('room-7-10:00', 'customer-A', 'held',
+        clock_timestamp() + INTERVAL '5 minutes');
+
+SELECT slot_id, customer_id, state, expires_at
+FROM current_slot_owners;
+
+-- Run this statement separately. It is expected to fail.
+INSERT INTO current_slot_owners (slot_id, customer_id, state, expires_at)
+VALUES ('room-7-10:00', 'customer-B', 'confirmed', NULL);
+
+SELECT slot_id, customer_id, state
+FROM current_slot_owners;
+
+\d current_slot_owners
+
+-- Check your interpretation: the primary key makes slot_id unique and non-null. ([postgresql.org](https://www.postgresql.org/docs/18/ddl-constraints.html?utm_source=openai))
+-- The foreign key requires an owner row's slot_id to identify a slot. ([postgresql.org](https://www.postgresql.org/docs/18/ddl-constraints.html?utm_source=openai))
+-- The checks restrict values within each owner row. ([postgresql.org](https://www.postgresql.org/docs/current/ddl-constraints.html?trk=article-ssr-frontend-pulse_little-text-block&utm_source=openai))
+-- The second insert raises a uniqueness violation rather than adding another owner. ([postgresql.org](https://www.postgresql.org/docs/18/sql-insert.html?utm_source=openai))
+-- If current and historical claims share one table, a partial unique index can enforce uniqueness among rows matching a fixed current-state predicate. ([postgresql.org](https://www.postgresql.org/docs/current/indexes-partial.html?utm_source=openai))
+
+Verified course plan date: 2026-10-27

@@ -1,0 +1,34 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 12: Workshop: Test the Capacity Model
+Resource: Booking capacity worksheet
+Purpose: Rebuild the example, substitute design-brief assumptions, and submit auditable calculations and an experiment proposal.
+
+Create a blank spreadsheet. Put these labels and inputs in the indicated cells.
+A1: Booking capacity model — example assumptions
+A3:D3: Workload | Items/day | Peak factor | Origin operations/item
+A4:D4: Browse | 864000 | 4 | 1
+A5:D5: Holds | 86400 | 8 | 2
+A6:D6: Confirmations | 43200 | 8 | 2
+A7:D7: Background | 86400 | 2 | 1
+A10:B10: Seconds/day | 86400
+A11:B11: Growth multiplier | 10
+A12:B12: Browse cache-hit fraction | 0.75
+E3:J3: Baseline items/s | Peak items/s | 10x peak items/s | Baseline origin ops/s | Peak origin ops/s | 10x peak origin ops/s
+
+Enter these formulas:
+E4 =B4/$B$10; F4 =E4*C4; G4 =F4*$B$11; H4 =E4*(1-$B$12)*D4; I4 =F4*(1-$B$12)*D4; J4 =G4*(1-$B$12)*D4
+E5 =B5/$B$10; F5 =E5*C5; G5 =F5*$B$11; H5 =E5*D5; I5 =F5*D5; J5 =G5*D5
+Copy E5:J5 down through row 7. The browse cache-hit fraction must not be applied to holds, confirmations, or background work.
+
+Summaries:
+A15: Customer API requests/s; E15 =SUM(E4:E6); F15 =SUM(F4:F6); G15 =SUM(G4:G6)
+A16: Background jobs/s; E16 =E7; F16 =F7; G16 =G7
+A17: Origin operations/s; E17 =SUM(H4:H7); F17 =SUM(I4:I7); G17 =SUM(J4:J7)
+Example checks, not measured throughput: row 15 should read 11.5 | 52 | 520; row 16 should read 1 | 2 | 20; row 17 should read 6.5 | 36 | 360.
+
+Sensitivity checks: Set B12 to 0.50, 0.75, and 0.90 in turn. Record F17 as 46, 36, and 30 respectively; F15 stays 52. Restore B12 to 0.75. Set C4 to 6: E4 stays 10, F4 becomes 60, F15 becomes 72, F17 becomes 41, and G17 becomes 410. Restore C4 to 4. If combining changed inputs, name and record the combined case separately.
+
+Experiment proposal fields: Question: Do browse cache misses constrain origin performance? Environment: staging with synthetic booking data and a safe stop condition. Runs: two ten-minute runs at an offered 40 browse requests/s, with comparable query mixes and intended hit fractions of 0.75 and 0.50. Record achieved request rate and cache-hit fraction, p95 browse latency, errors, origin read operations, and database utilization or query wait. Predicted browse origin operations/s: 10 and 20; leave measured outcomes blank until a real run. Interpret results only after checking achieved load and hit fractions.
+
+For your own submission, replace example inputs with your stated assumptions, retain units beside every input and output, and include the baseline, peak, growth, sensitivity, and experiment views.
+
+Verified course plan date: 2026-10-27

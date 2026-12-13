@@ -1,0 +1,33 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 20: Normalization and Read Models
+Resource: read_model_ownership_worksheet
+Purpose: Practice distinguishing facts owned by source records from fields derived for search and reporting.
+
+For each screen or report you propose, fill in these lines:
+
+Question the read must answer:
+
+Fields shown:
+
+For each field, authoritative record and field:
+
+Links or calculation used to derive the read row:
+
+Fields copied or summarized in the proposed projection:
+
+Could this row be mistaken for a booking decision or another business change? If so, which source record must be consulted instead?
+
+Worked example — listing search:
+Question: What listings are shown, and how many slots are scheduled for each?
+Fields: listing_id, title, city, scheduled_slot_count, first_scheduled_start.
+Owners: listings owns listing_id, title, and city; slots owns slot_id, listing_id, and starts_at.
+Derivation: Group slots by their listing_id; count slot IDs and take the earliest starts_at for each listing.
+Projection: listing_search has one read row per listing. It does not state whether a slot is free to book.
+
+Worked example — city booking report:
+Question: How many booking records have each status for listings in each city?
+Fields: city, status, booking_count.
+Owners: listings owns city; bookings owns status and each booking record; slots links a booking to its listing.
+Derivation: Follow bookings to slots to listings, then group by city and status.
+Projection: city_booking_report holds summary counts, not authoritative booking records.
+
+Verified course plan date: 2026-10-27

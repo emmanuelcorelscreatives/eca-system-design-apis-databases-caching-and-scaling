@@ -1,0 +1,41 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 36: Workshop: Review Stale Availability
+Resource: Booking cache workshop worksheet
+Purpose: Copyable policy, load-calculation, and stale-display trace template with worked example and review checks.
+
+Use three Google Sheets tabs named Policy, Load, and Trace. Treat all rates, expiry choices, and times below as exercise assumptions.
+
+POLICY
+Columns A:H: Surface | Owner | Read cache | Expiry | On change | Cache failure | Allocation authority | Customer wording
+Row 2: Versioned images and scripts | Published build | Cache versioned address | Long-lived | Use new asset address | Omit optional image if delivery fails | Not applicable | Optional image unavailable
+Row 3: Listing metadata | PostgreSQL listing record | Redis read copy | 5 minutes | Delete entry after edit | Bounded PostgreSQL read; otherwise temporary error | No; PostgreSQL decides writes | Listing temporarily unavailable
+Row 4: Search results | Search data from listing records | Redis result copy | 30 seconds | Invalidate affected results | Bounded origin search; otherwise temporary error | No; PostgreSQL decides writes | Search temporarily unavailable
+Row 5: Availability display | PostgreSQL slot record | Redis free indicator | 2 seconds | Delete entry on slot-state change | Omit free indicator if read cannot be funded | PostgreSQL slot transaction | Availability is temporarily unavailable. Please try again.
+Failed hold after stale display: 409 Conflict; That time is no longer available. Choose another time. Do not create a hold or confirmation for the customer whose attempt lost.
+
+LOAD
+A1 Incoming dynamic reads / s; B1 1000. Breakdown: 400 listing, 400 search, 200 availability. Versioned assets are excluded.
+A2 Origin read allowance / s; B2 250. This is additional read capacity after booking work is reserved.
+A4:F4 Scenario | Hit rate | Potential origin / s | Admitted origin / s | Unserved demand / s | Cache-served / s
+A5 High hits; B5 95%. A6 Low hits; B6 40%. A7 Zero hits; B7 0%.
+C5 =$B$1*(1-B5)
+D5 =MIN(C5,$B$2)
+E5 =C5-D5
+F5 =$B$1*B5
+Fill C5:F5 down through row 7. Expected C:F values: row 5 = 50 | 50 | 0 | 950; row 6 = 600 | 250 | 350 | 400; row 7 = 1000 | 250 | 750 | 0.
+For a complete cache outage, omit 200 availability indicators rather than issuing those 200 origin reads. Of the remaining 800 listing and search reads per second, admit no more than 250 and shed 550. Thus 200 omitted indicators plus 550 shed reads account for 750 potential origin reads not made. An omitted indicator is not necessarily a failed page request. The per-second admission rule still needs enforcement and capacity validation.
+
+TRACE
+Columns A:E: Time | Action | Redis display entry | PostgreSQL slot | Customer result
+10:00:00.000 | Cache entry written for slot-42 | free; expires 10:00:02 | free | —
+10:00:00.100 | Ben: POST /holds; cache deletion lost | free | held by Ben | Ben has hold
+10:00:00.200 | Alice: GET /slots/slot-42 | free | held by Ben | Alice sees free
+10:00:00.300 | Alice: POST /holds | free | held by Ben | 409 Conflict; That time is no longer available. Choose another time.
+10:00:02 | Cache entry expires | no cached free entry | held by Ben | No change to Ben’s hold
+
+YOUR PASS — ABOUT 45 MINUTES
+15 minutes: complete or challenge each policy row, including owner, expiry, lost-invalidation behavior, outage action, and customer wording.
+10 minutes: reproduce the three hit-rate rows and the complete-outage split. Keep the origin read allowance separate from booking capacity.
+15 minutes: reproduce the stale-display trace, then trace complete cache unavailability. In both, decide the hold from PostgreSQL, not Redis.
+5 minutes: check that the matrix, numbers, and traces agree. Ask: Can any cached read allocate a slot? Does the lost deletion stop serving this particular entry when it expires? Are admitted origin reads bounded? Do customers receive a conflict rather than a false confirmation when the slot is held?
+
+Verified course plan date: 2026-10-27

@@ -1,0 +1,7 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 63: Single Region Versus Multiple Regions
+Resource: Regional design comparison worksheet
+Purpose: Apply the four comparison lenses to a proposed booking-system deployment.
+
+For each candidate—single region, warm standby, and nearby reads with one writer—record: (1) the authoritative booking writer and the path a hold takes to reach it; (2) measured or assumed customer-to-application and application-to-writer latency, marking assumptions clearly; (3) the allowed locations of customer records, bookings, replicas, backups, and logs; (4) the recovery-time and recovery-point targets and how the design meets them; (5) the response to a regional outage and to an inter-region network partition; and (6) what prevents two regions from confirming the same resource-slot. Reject a candidate whose placement rules cannot be met or whose booking-write behavior during a partition is undefined.
+
+Verified course plan date: 2026-10-27

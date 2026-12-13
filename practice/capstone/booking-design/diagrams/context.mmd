@@ -1,0 +1,10 @@
+flowchart LR
+    Customer["Customer"]
+    Operator["Operator"]
+    System["Booking System"]
+    Payments["Payment Provider"]
+    Email["Email Provider"]
+    Customer -- "requests bookings" --> System
+    Operator -- "manages listings" --> System
+    System -- "requests payment" --> Payments
+    System -- "sends confirmations for delivery" --> Email

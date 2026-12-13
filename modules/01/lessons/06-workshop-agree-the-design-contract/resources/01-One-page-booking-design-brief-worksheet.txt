@@ -1,0 +1,39 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 6: Workshop: Agree the Design Contract
+Resource: One-page booking design brief worksheet
+Purpose: A copyable structure for the independent 45-minute workshop.
+
+BOOKING DESIGN BRIEF — PROPOSED LAUNCH
+
+Decision boundary: [Who books what, in which pilot scope?]
+
+Journeys
+J1 Customer: [Discover and check availability.]
+J2 Customer and payment provider: [Attempt booking, pay, see confirmation or pending state.]
+J3 Customer: [Retrieve or cancel a booking.]
+J4 Operator: [Manage a listing and view bookings.]
+Responsibilities: [Who requests, manages, processes payment, and records booking state?]
+
+Scope: [Specific launch behaviors.]
+Non-goals: [Specific excluded behaviors.]
+
+Assumptions and constraints
+Assumption: [Statement; person or action that will confirm it.]
+Assumption: [Statement; person or action that will confirm it.]
+Open decision: [Question; who resolves it.]
+Unknown: [Quantity to estimate later, rather than invent now.]
+Constraint: [Boundary that limits design choices.]
+
+Quality priority: [Order correctness, retrievability, availability, latency, or other relevant qualities.]
+
+Five proposed acceptance requirements
+R1 — [Journey]: [Measured population or event]; [threshold]; [window or check].
+R2 — [Journey]: [Measured population or event]; [threshold]; [window or check].
+R3 — [Journey]: [Measured population or event]; [threshold]; [window or check].
+R4 — [Journey]: [Measured population or event]; [threshold]; [window or check].
+R5 — [Journey]: [Measured population or event]; [threshold]; [window or check].
+
+Review: Does each requirement name a journey and a way to observe it? Are non-goals different from unresolved assumptions? Can you explain the purpose of every component proposed in the earlier architecture decision? Does the brief fit on one readable page?
+
+Time guide: 5 minutes journeys; 10 minutes scope and non-goals; 10 minutes assumptions and constraints; 15 minutes requirements; 5 minutes review.
+
+Verified course plan date: 2026-10-27

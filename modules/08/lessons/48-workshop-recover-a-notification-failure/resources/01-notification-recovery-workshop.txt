@@ -1,0 +1,111 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 48: Workshop: Recover a Notification Failure
+Resource: notification-recovery-workshop.txt
+Purpose: A one-hour exercise template and worked reference for the event contract, outbox flow, consumer, and two crash traces.
+
+WORKSHOP — 60 MINUTES
+10 minutes: write the event contract and identify its owner and consumer.
+15 minutes: write the booking-and-outbox transaction and relay ordering.
+15 minutes: write the notification consumer and its database constraints.
+20 minutes: trace both failures, including the state after recovery.
+
+SCENARIO
+A previously eligible held booking b-104 is confirmed for customer u-27. This example creates an in-app notification row. The IDs below are fixed example values, not a recipe for generating production IDs.
+
+EVENT CONTRACT
+Producer/owner: booking service.
+Consumer: in-app notification worker.
+Type: booking.confirmed; version: 1.
+Example message:
+{
+  "event_id": "evt-204",
+  "type": "booking.confirmed",
+  "version": 1,
+  "occurred_at": "2026-10-27T10:00:00Z",
+  "correlation_id": "req-104",
+  "booking_id": "b-104",
+  "recipient_id": "u-27"
+}
+Publication retries reuse this event_id. A new booking-confirmed occurrence needs a new ID. Keep personal contact information out of this message.
+
+REFERENCE POSTGRESQL SCHEMA — adapt the already-existing bookings table to your own data model:
+CREATE TABLE outbox_events (
+  event_id text PRIMARY KEY,
+  event_type text NOT NULL,
+  version integer NOT NULL,
+  correlation_id text NOT NULL,
+  booking_id text NOT NULL,
+  recipient_id text NOT NULL,
+  occurred_at timestamptz NOT NULL,
+  published_at timestamptz
+);
+CREATE TABLE processed_events (
+  consumer_name text NOT NULL,
+  event_id text NOT NULL,
+  PRIMARY KEY (consumer_name, event_id)
+);
+CREATE TABLE notifications (
+  notification_key text PRIMARY KEY,
+  booking_id text NOT NULL,
+  recipient_id text NOT NULL,
+  kind text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+PRODUCER — one database transaction; bookings is assumed to contain booking_id, customer_id, and status:
+BEGIN;
+WITH confirmed AS (
+  UPDATE bookings SET status = 'confirmed'
+  WHERE booking_id = 'b-104' AND status = 'held'
+  RETURNING booking_id, customer_id
+)
+INSERT INTO outbox_events
+  (event_id, event_type, version, correlation_id, booking_id, recipient_id, occurred_at)
+SELECT 'evt-204', 'booking.confirmed', 1, 'req-104', booking_id, customer_id, now()
+FROM confirmed;
+COMMIT;
+No changed booking row means no new outbox row. Generate the event ID for a real new occurrence rather than hard-coding it.
+
+SINGLE-RELAY PSEUDOCODE
+For each committed outbox row with published_at IS NULL:
+  SendMessage to the Amazon SQS standard queue using the stored event fields.
+  Only after queue acceptance, set that row's published_at.
+  If the send fails or acceptance is unknown, leave the row eligible for retry.
+A retry carries the original event_id. With several relays, add safe work claiming without treating a claim as proof of publication.
+
+CONSUMER PSEUDOCODE
+On ReceiveMessage(message, receipt_handle):
+  Validate supported type, version, and required IDs.
+  BEGIN database transaction.
+  INSERT INTO processed_events (consumer_name, event_id)
+    VALUES ('notification-inbox-v1', message.event_id)
+    ON CONFLICT DO NOTHING RETURNING event_id;
+  If an event_id was returned:
+    key = 'booking-confirmed:' + message.booking_id + ':' + message.recipient_id
+    INSERT INTO notifications
+      (notification_key, booking_id, recipient_id, kind)
+      VALUES (key, message.booking_id, message.recipient_id, 'booking-confirmed')
+      ON CONFLICT (notification_key) DO NOTHING;
+  COMMIT database transaction.
+  DeleteMessage using this delivery's receipt_handle.
+On database error: ROLLBACK; do not delete the queue message.
+The marker and notification are in one transaction. The notification key prevents a second row for the same booking, recipient, and purpose even if another event ID arrives.
+
+TRACE A — CRASH AFTER BOOKING COMMIT, BEFORE QUEUE SEND
+After commit: booking confirmed; outbox event committed and unpublished; no queue send yet.
+After restart: relay finds the unpublished event and sends it; worker can process it.
+Extra pause: if the relay crashes after queue acceptance but before marking publication, a later send may repeat evt-204. Its event_id must not change.
+
+TRACE B — CRASH AFTER WORKER COMMIT, BEFORE MESSAGE DELETE
+After worker commit: one notification key and one processed marker are committed; the queue message has not been deleted.
+On redelivery: inserting the same consumer_name and event_id changes nothing; no new notification is created; delete this delivery after the database check commits.
+
+SELF-CHECK
+[ ] A confirmed booking cannot commit without its outbox event in this flow.
+[ ] Unpublished committed events remain discoverable after a publisher crash.
+[ ] A relay retry preserves the original event ID.
+[ ] The processed marker cannot commit without the notification attempt in the same transaction.
+[ ] The unique notification key prevents two in-app rows for one booking, recipient, and purpose.
+[ ] The worker deletes a queue message only after a successful database commit.
+Claim only one logical in-app notification row for this design; an external email send is not part of its atomic database effect.
+
+Verified course plan date: 2026-10-27

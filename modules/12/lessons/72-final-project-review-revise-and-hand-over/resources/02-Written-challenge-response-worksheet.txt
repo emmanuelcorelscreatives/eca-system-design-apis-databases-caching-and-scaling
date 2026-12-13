@@ -1,0 +1,35 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 72: Final Project: Review, Revise and Hand Over
+Resource: Written challenge-response worksheet
+Purpose: Capture three reviewer challenges as specific, actionable, evidence-linked answers.
+
+DESIGN REVISION: ______  REVIEWER: ______
+
+For each challenge, fill in: Scenario; affected files; current behavior; risk; answer or required change; customer-visible outcome; validating test and expected outcome; evidence artifact or pending status; blocker status and owner.
+
+CHALLENGE 1 — Competing holds
+Scenario: Two customers request the same fixed resource-slot concurrently.
+Affected files: data.md, architecture.md, api.md, validation.md.
+Sample answer: Allocation uses the documented authoritative transaction and uniqueness protection. The expected result is one successful allocation and one conflict; cached availability does not allocate inventory.
+Check: Run the concurrent-hold test and retain its result. If the protection is absent, mark BLOCKER and revise the source design and related diagrams before handover.
+Evidence artifact/status: ______  Owner: ______
+
+CHALLENGE 2 — Payment timeout and repeat
+Scenario: Confirmation times out at the provider; the customer repeats the request.
+Affected files: api.md, data.md, reliability.md, validation.md.
+Sample answer: Persist the request identity and payment state. Return a pending response while the outcome is unknown; reconcile the provider outcome before initiating another charge attempt. A repeated request follows the documented repeat behavior.
+Check: Test the timeout, repeat, and delayed outcome. If the design may charge twice, mark BLOCKER and correct it before handover.
+Evidence artifact/status: ______  Owner: ______
+
+CHALLENGE 3 — Cache loss at peak
+Scenario: The cache fails during the documented peak workload.
+Affected files: estimates.md, architecture.md, reliability.md, validation.md.
+Sample answer: Calculate origin traffic from the peak case, enforce the documented admission limit, and specify the degraded customer response. Compare admitted work with assumed database capacity.
+Check: Run the cache-loss test against its stated pass condition; revise the limit or capacity assumption if the calculation does not fit.
+Evidence artifact/status: ______  Owner: ______
+
+Peer's alternative questions and responses: ______
+Changes made across files: ______
+Remaining risks and growth trigger: ______
+Final reviewer disposition, including any open blocker: ______
+
+Verified course plan date: 2026-10-27

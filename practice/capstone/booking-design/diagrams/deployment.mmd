@@ -1,0 +1,31 @@
+flowchart LR
+    Customer["Customer"]
+    Operator["Operator"]
+    Payments["Payment Provider"]
+    Email["Email Provider"]
+    subgraph System ["Booking System"]
+        Edge["Edge Router"]
+        subgraph A ["Zone A"]
+            API1["Booking API instance 1"]
+            DB["Booking DB primary: single writer"]
+        end
+        subgraph B ["Zone B"]
+            API2["Booking API instance 2"]
+            Worker["Notification Worker"]
+        end
+        Queue["Event Queue: managed-service failure domain"]
+    end
+    Customer -- "HTTPS" --> Edge
+    Operator -- "HTTPS" --> Edge
+    Payments -- "HTTPS callback" --> Edge
+    Edge -- "HTTPS" --> API1
+    Edge -- "HTTPS" --> API2
+    API1 -- "SQL" --> DB
+    API2 -- "SQL" --> DB
+    API1 -- "HTTPS payment" --> Payments
+    API2 -- "HTTPS payment" --> Payments
+    API1 -- "publish event" --> Queue
+    API2 -- "publish event" --> Queue
+    Queue -- "deliver event" --> Worker
+    Worker -- "SQL: delivery receipts" --> DB
+    Worker -- "HTTPS confirmation" --> Email

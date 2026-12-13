@@ -1,0 +1,120 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 40: Health Checks and Connection Draining
+Resource: booking-health.yaml
+Purpose: Two-instance Kubernetes Deployment, health probes, termination hook, and Service for the demonstration.
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: booking-health-code
+data:
+  app.js: |
+    const http = require('node:http');
+    let ready = true;
+    const server = http.createServer((req, res) => {
+      if (req.url === '/live') {
+        res.writeHead(200); res.end('alive\n'); return;
+      }
+      if (req.url === '/ready') {
+        res.writeHead(ready ? 200 : 503);
+        res.end(ready ? 'ready\n' : 'draining\n'); return;
+      }
+      if (req.url === '/drain') {
+        ready = false;
+        console.log('draining: no new work');
+        res.writeHead(200); res.end('draining\n'); return;
+      }
+      if (req.url === '/work') {
+        if (!ready) {
+          res.writeHead(503); res.end('not accepting work\n'); return;
+        }
+        console.log('accepted work on ' + process.env.HOSTNAME);
+        const timer = setTimeout(() => {
+          console.log('completed work on ' + process.env.HOSTNAME);
+          res.writeHead(200);
+          res.end('completed on ' + process.env.HOSTNAME + '\n');
+        }, 12000);
+        res.on('close', () => clearTimeout(timer));
+        return;
+      }
+      res.writeHead(404); res.end('not found\n');
+    });
+    server.listen(8080, '0.0.0.0');
+    process.on('SIGTERM', () => {
+      ready = false;
+      console.log('SIGTERM: stop accepting connections');
+      server.close(() => console.log('server closed'));
+      setTimeout(() => {
+        console.error('shutdown deadline reached');
+        process.exit(1);
+      }, 25000).unref();
+    });
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: booking-api
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: booking-api
+  template:
+    metadata:
+      labels:
+        app: booking-api
+    spec:
+      terminationGracePeriodSeconds: 40
+      containers:
+        - name: api
+          image: node:22-alpine
+          command: ["node", "/app/app.js"]
+          ports:
+            - containerPort: 8080
+          volumeMounts:
+            - name: code
+              mountPath: /app
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8080
+            periodSeconds: 2
+            timeoutSeconds: 1
+            failureThreshold: 1
+          livenessProbe:
+            httpGet:
+              path: /live
+              port: 8080
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          lifecycle:
+            preStop:
+              exec:
+                command:
+                  - /bin/sh
+                  - -c
+                  - wget -q -O - http://127.0.0.1:8080/drain >/dev/null; sleep 8
+      volumes:
+        - name: code
+          configMap:
+            name: booking-health-code
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: booking-api
+spec:
+  selector:
+    app: booking-api
+  ports:
+    - port: 80
+      targetPort: 8080
+
+
+Verified course plan date: 2026-10-27

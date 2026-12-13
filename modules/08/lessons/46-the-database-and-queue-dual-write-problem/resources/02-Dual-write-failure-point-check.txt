@@ -1,0 +1,14 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 46: The Database-and-Queue Dual-Write Problem
+Resource: Dual-write failure-point check
+Purpose: Compare direct publishing and an outbox when reviewing a booking design.
+
+For each proposed design, identify the exact database COMMIT and answer:
+1. Crash before COMMIT: can either a confirmed booking or its event obligation be observed?
+2. Crash after COMMIT, before publish: what persisted record tells a restarted process what to send?
+3. Broker rejects or does not confirm publish: is the event obligation still available for another attempt?
+4. Broker accepts publish, but recording success fails: could the event be sent again?
+5. If it is sent again, does every attempt carry the same event ID, and can the consumer deduplicate that ID?
+6. Which acknowledgement confirms broker acceptance, and which acknowledgement concerns consumer processing?
+7. What check will reveal outbox rows that remain pending when the relay is unhealthy?
+
+Verified course plan date: 2026-10-27

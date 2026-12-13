@@ -1,0 +1,31 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 54: Workshop: Handle Payment Uncertainty
+Resource: Worked matrix and review notes
+Purpose: An answer key to compare with the completed worksheet.
+
+PAYMENT TIMEOUT
+Detection: Provider call exceeds the service deadline; payment outcome unknown.
+Client response: Return B-104 with a pending outcome and a status-check path.
+Retry policy: Reuse the existing booking and attempt; do not initiate a fresh payment. A repeat of the same provider operation requires the original idempotency key and matching parameters.
+Owner: Booking service for the immediate response; payment reconciliation owner for follow-up.
+Recovery action: Retrieve the existing provider payment; compare its status with B-104 and slot ownership; confirm only when both permit it, follow the definitive-failure path when established, or remain pending.
+Data risk: Double payment or payment without a usable booking.
+
+DELAYED CALLBACK
+Detection: Callback arrives after timeout or after an earlier delivery.
+Client response: Show B-104’s persisted state; no new checkout.
+Retry policy: Callback delivery may repeat; business transition must not. Deduplicate handled events and guard the booking transition.
+Owner: Callback handler receives; booking service applies the transition; support or payments owner handles an unresolved paid-without-slot case.
+Recovery action: Authenticate and match the callback to the provider payment and B-104. Check current provider state if event order matters. Check authoritative slot ownership. If payment succeeded but the claim ended, retain the case and route it to the defined refund or support path.
+Data risk: Duplicate fulfillment, stale-state overwrite, or paid customer without a slot.
+
+DATABASE OUTAGE
+Detection: Booking write unavailable, callback cannot be durably recorded, or commit acknowledgment is lost.
+Client response: Before any provider call, temporary failure. For an existing attempt, give its stable reference when known and report status temporarily unavailable; do not invite a new checkout.
+Retry policy: Pause database-dependent writes. On recovery, read by stable IDs before repeating operations. Do not create a new payment to resolve an unknown commit.
+Owner: Database recovery owner restores access; booking service and payment reconciliation owner resolve the payment and booking states.
+Recovery action: Re-read booking and attempt; retrieve the existing provider payment; apply the valid transition once. For an unknown commit, establish the database result by readback and compare with provider evidence.
+Data risk: A committed write mistaken for a failure, or a successful payment missing from the local booking state.
+
+Provider-specific checks behind the example: Stripe describes a PaymentIntent as a way to track a payment and recommends one per order or customer session; its status can be retrieved for reconciliation. ([docs.stripe.com](https://docs.stripe.com/api/payment_intents?payment_intent_object-status=&utm_source=openai)) Stripe’s idempotency documentation says a repeat with the same key returns the first saved result, including some error results, and that keys may be removed after at least 24 hours; an old key alone is not a permanent recovery record. ([docs.stripe.com](https://docs.stripe.com/api/idempotent_requests?...=&utm_source=openai)) Stripe warns that webhook events can be duplicated and are not guaranteed to arrive in generation order. ([docs.stripe.com](https://docs.stripe.com/webhooks)) PostgreSQL’s operations guidance notes that a failover during commit can leave a client unsure whether its transaction committed, which is why the unknown-commit branch begins with readback. ([wiki.postgresql.org](https://wiki.postgresql.org/wiki/Operations_cheat_sheet))
+
+Verified course plan date: 2026-10-27

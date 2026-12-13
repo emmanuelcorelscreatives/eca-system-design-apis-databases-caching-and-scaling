@@ -1,0 +1,42 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 65: Build a Weighted Decision Matrix
+Resource: Weighted Decision Matrix Worksheet
+Purpose: Provides the complete example matrix, formulas, scoring scale, and sensitivity scenario for reproduction in a spreadsheet.
+
+SCORING SCALE
+1 = Poor fit or an unmet criterion
+2 = Weak fit with substantial work or risk
+3 = Acceptable fit with important work or risk
+4 = Strong fit with a manageable limitation
+5 = Strong fit supported by the design and its assumptions
+
+BASE TAB
+Criterion	Weight	Managed launch score	Managed launch weighted	Portable services score	Portable services weighted	Score basis
+Correctness	30%	5	=$B2*C2	3	=$B2*E2	A keeps booking writes in one transactional owner; B adds coordination
+Performance	20%	4	=$B3*C3	5	=$B3*E3	Both meet the target; B has more independent scaling headroom
+Recovery	20%	5	=$B4*C4	3	=$B4*E4	A assumes managed failover and a tested restore; B requires more team-run recovery
+Cost	15%	3	=$B5*C5	5	=$B5*E5	B assumes existing platform capacity lowers three-year total operating cost
+Team capability	15%	5	=$B6*C6	2	=$B6*E6	A matches current skills; B requires deeper distributed operations skills
+Total	=SUM(B2:B6)		=SUM(D2:D6)		=SUM(F2:F6)	
+Managed minus portable			=D7-F7			
+
+EXPECTED BASE RESULTS
+Weight total: 100%
+Managed launch: 4.50
+Portable services: 3.55
+Managed minus portable: 0.95
+
+COST CHALLENGE TAB
+Keep every score unchanged. Replace the weights with:
+Correctness: 20%
+Performance: 20%
+Recovery: 15%
+Cost: 35%
+Team capability: 10%
+
+EXPECTED COST CHALLENGE RESULTS
+Weight total: 100%
+Managed launch: 4.10
+Portable services: 4.00
+Managed minus portable: 0.10
+
+Verified course plan date: 2026-10-27

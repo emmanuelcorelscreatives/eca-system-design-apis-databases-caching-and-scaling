@@ -1,0 +1,78 @@
+[
+  {
+    "lesson": 67,
+    "objective": "Freeze the capstone\u2019s requirements, inventory semantics, workload assumptions and exclusions.",
+    "scriptSha256": "21b6c9d91948c0107e28a47b19edb1e92c19d4ecc729c7818cdd185e38df33e2",
+    "sceneCount": 1,
+    "sources": [
+      {
+        "path": "modules/12/lessons/67-review-the-final-design-brief/resources/01-Capstone-brief-worksheet.txt",
+        "sha256": "5fed225b9b1c7ea7206789f1cbb4fbe84324433d7eff9c49beccb1bac34ce5d9"
+      }
+    ]
+  },
+  {
+    "lesson": 68,
+    "objective": "Align context, component, deployment and sequence diagrams by component name and ownership.",
+    "scriptSha256": "dab81884d7b77100c0cbda42b5f4e88f92ef72c1cb1f15faaa09e717d1c6009a",
+    "sceneCount": 9,
+    "sources": [
+      {
+        "path": "modules/12/lessons/68-assemble-the-architecture-package/resources/01-architecture-package.txt",
+        "sha256": "5325cd0b798e4434aec4f526386ebd3da52627a67e1c937ff74d3fa4ff8709a5"
+      }
+    ]
+  },
+  {
+    "lesson": 69,
+    "objective": "Trace five core journeys through contracts, records, indexes and invariants.",
+    "scriptSha256": "df82ac13092a79e12b879f9ab5b0f664defe3973dbdde5263e1423e862620688",
+    "sceneCount": 11,
+    "sources": [
+      {
+        "path": "modules/12/lessons/69-validate-the-api-and-data-design/resources/01-Five-journey-API-and-data-trace.txt",
+        "sha256": "5b29e7dc600ad2696959dc1497be1257e627fed4bc68238cbd8c46a414e7c026"
+      }
+    ]
+  },
+  {
+    "lesson": 70,
+    "objective": "Apply the mandatory contention, retry, uncertainty, cache, worker and writer-failure scenarios.",
+    "scriptSha256": "26a9b2e9471d2408f3989549164f1c7c7278590898aa444e621149e56956b2e6",
+    "sceneCount": 9,
+    "sources": [
+      {
+        "path": "modules/12/lessons/70-run-a-failure-and-capacity-review/resources/01-failure-review.md",
+        "sha256": "e19dd132d99ebeb67e7afc5fd49859d962d7112ea33d870860b1054e54410b9f"
+      }
+    ]
+  },
+  {
+    "lesson": 71,
+    "objective": "Deliver an evidence-based explanation of performance, reliability, scaling and cost decisions.",
+    "scriptSha256": "70f006308291a90a8b404e666418ab1e276affa3407fc36b2feeac1cb4e58a8a",
+    "sceneCount": 10,
+    "sources": [
+      {
+        "path": "modules/12/lessons/71-present-the-tradeoffs/resources/01-Design-defense-speaking-worksheet.txt",
+        "sha256": "0b9a84f9e664fd69071fd64c4aff044b5887162394f6fe90f2c18229dcd18219"
+      }
+    ]
+  },
+  {
+    "lesson": 72,
+    "objective": "Submit a consistent portfolio, deliver a ten-minute defense and answer three reviewer challenges in writing.",
+    "scriptSha256": "d8d765a2c554950ba9e3076af279d816e1e156a09c4828bb914f8f9d959f7fdd",
+    "sceneCount": 13,
+    "sources": [
+      {
+        "path": "modules/12/lessons/72-final-project-review-revise-and-hand-over/resources/01-Final-portfolio-and-peer-review-checklist.txt",
+        "sha256": "06258db58bb67e4413732574f1ba2bddb632706cb52845496807aef8864a0d91"
+      },
+      {
+        "path": "modules/12/lessons/72-final-project-review-revise-and-hand-over/resources/02-Written-challenge-response-worksheet.txt",
+        "sha256": "d6c13a3890445e1c5cf406846355b661d9d2366dc1a853e99ab8c9004fd90261"
+      }
+    ]
+  }
+]

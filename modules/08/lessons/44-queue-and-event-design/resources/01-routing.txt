@@ -1,0 +1,15 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 44: Queue and Event Design
+Resource: routing.txt
+Purpose: Compare a competing-worker task queue with two event subscribers.
+
+WORK QUEUE EXAMPLE
+Booking service --send-confirmation.v1--> notification-tasks
+notification-tasks --> Notification worker A or Notification worker B
+
+EVENT EXAMPLE
+Booking service --booking.confirmed.v1--> booking-events (fanout)
+booking-events --> notification-events --> Notification worker A or Notification worker B
+booking-events --> reporting-events --> Reporting worker
+
+
+Verified course plan date: 2026-10-27

@@ -1,0 +1,7 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 38: Compare Vertical and Horizontal Scaling
+Resource: Scaling comparison worksheet
+Purpose: Repeat the bottleneck, failure-capacity, and cost comparison with measured inputs from a proposed design.
+
+Peak demand: ____ requests/second. Database work per request: ____ queries. Required database demand: ____ queries/second. Sustainable database capacity at the latency target: ____ queries/second. Application options: ____ instances × ____ sustainable requests/second each. For each option, calculate normal path capacity as the smaller of combined application capacity and database capacity. Then remove one application instance and calculate again. Required failure to survive: ____. Monthly comparison: application instances ____ + database ____ + load balancing ____ + other infrastructure ____ = ____. Record operational work separately: ____. Reject any option that misses peak demand in normal operation or after the required failure. Example inputs from the lesson are illustrative: peak 160 requests/second; one query per request; initial database capacity 140; proposed upgraded database capacity 240; small application capacity 100; medium capacity 180; larger single-instance capacity 220. Test every proposed capacity under the same workload and latency target before using it as a design commitment.
+
+Verified course plan date: 2026-10-27

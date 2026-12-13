@@ -1,0 +1,43 @@
+{
+  "L07 browse daily/average/peak": [
+    2000000,
+    "23.15",
+    "231.48"
+  ],
+  "L08 average in flight": "46.30",
+  "L09 raw booking GB/year": "7.3",
+  "L10 changed write allocation/headroom ms": [
+    1100,
+    -200
+  ],
+  "L12 API/jobs/origin peak": [
+    "52.0",
+    "2",
+    "36.00"
+  ],
+  "L12 origin peak at hits .50/.75/.90": [
+    "46.00",
+    "36.00",
+    "30.00"
+  ],
+  "L35 outage admitted/shed": [
+    "350",
+    "850"
+  ],
+  "L41 pool demand/budget/safe": [
+    80,
+    80,
+    true
+  ],
+  "L42 pods normal/intermediate/peak/capped": [
+    5,
+    13,
+    20,
+    20
+  ],
+  "L70 cache-loss refused searches/s": 300,
+  "L70 holds admitted/refused with confirmation reserve": [
+    22,
+    18
+  ]
+}

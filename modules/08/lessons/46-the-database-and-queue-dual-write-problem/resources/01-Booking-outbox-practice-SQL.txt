@@ -1,0 +1,58 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 46: The Database-and-Queue Dual-Write Problem
+Resource: Booking outbox practice SQL
+Purpose: Reproduce the two database commits and inspect the persisted event obligation in a PostgreSQL practice database.
+
+-- Run in a practice PostgreSQL database. Use a new schema name if lesson46 already exists.
+CREATE SCHEMA lesson46;
+CREATE TABLE lesson46.bookings (
+  booking_id text PRIMARY KEY,
+  state text NOT NULL
+);
+CREATE TABLE lesson46.outbox (
+  event_id text PRIMARY KEY,
+  booking_id text NOT NULL REFERENCES lesson46.bookings(booking_id),
+  event_type text NOT NULL,
+  payload jsonb NOT NULL,
+  published_at timestamptz
+);
+
+-- Direct database commit. Imagine a separate publisher failing immediately afterward.
+BEGIN;
+INSERT INTO lesson46.bookings (booking_id, state)
+VALUES ('B-1042', 'confirmed');
+COMMIT;
+SELECT booking_id, state FROM lesson46.bookings WHERE booking_id = 'B-1042';
+SELECT event_id FROM lesson46.outbox WHERE booking_id = 'B-1042';
+
+-- Booking and event obligation committed together.
+BEGIN;
+INSERT INTO lesson46.bookings (booking_id, state)
+VALUES ('B-1043', 'confirmed');
+INSERT INTO lesson46.outbox (event_id, booking_id, event_type, payload)
+VALUES ('E-1043', 'B-1043', 'BookingConfirmed', '{"booking_id":"B-1043"}'::jsonb);
+COMMIT;
+SELECT booking_id, state FROM lesson46.bookings WHERE booking_id = 'B-1043';
+SELECT event_id, booking_id, published_at
+FROM lesson46.outbox WHERE event_id = 'E-1043';
+
+-- Rollback check: neither insert should survive.
+BEGIN;
+INSERT INTO lesson46.bookings (booking_id, state)
+VALUES ('B-1044', 'confirmed');
+INSERT INTO lesson46.outbox (event_id, booking_id, event_type, payload)
+VALUES ('E-1044', 'B-1044', 'BookingConfirmed', '{"booking_id":"B-1044"}'::jsonb);
+ROLLBACK;
+SELECT booking_id FROM lesson46.bookings WHERE booking_id = 'B-1044';
+SELECT event_id FROM lesson46.outbox WHERE event_id = 'E-1044';
+
+-- What a relay can read after a restart:
+SELECT event_id, event_type, payload
+FROM lesson46.outbox WHERE published_at IS NULL;
+
+-- Illustrative relay update only: DO NOT run until a real publisher has received
+-- confirmation that RabbitMQ accepted E-1043.
+-- UPDATE lesson46.outbox
+-- SET published_at = clock_timestamp()
+-- WHERE event_id = 'E-1043' AND published_at IS NULL;
+
+Verified course plan date: 2026-10-27

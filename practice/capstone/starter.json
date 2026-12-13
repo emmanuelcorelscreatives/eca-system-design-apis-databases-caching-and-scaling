@@ -1,0 +1,123 @@
+{
+  "revision": null,
+  "chosenPolicyAndReason": null,
+  "contextVariants": {
+    "l67ScriptVsWorksheet": null,
+    "l68SuccessVsL69Pending": null,
+    "l70VsL71VsL67Workloads": null
+  },
+  "journeys": [
+    {
+      "name": null,
+      "request": null,
+      "caller": null,
+      "response": null,
+      "lookup": null,
+      "changes": null,
+      "invariant": null,
+      "evidence": null
+    },
+    {
+      "name": null,
+      "request": null,
+      "caller": null,
+      "response": null,
+      "lookup": null,
+      "changes": null,
+      "invariant": null,
+      "evidence": null
+    },
+    {
+      "name": null,
+      "request": null,
+      "caller": null,
+      "response": null,
+      "lookup": null,
+      "changes": null,
+      "invariant": null,
+      "evidence": null
+    },
+    {
+      "name": null,
+      "request": null,
+      "caller": null,
+      "response": null,
+      "lookup": null,
+      "changes": null,
+      "invariant": null,
+      "evidence": null
+    },
+    {
+      "name": null,
+      "request": null,
+      "caller": null,
+      "response": null,
+      "lookup": null,
+      "changes": null,
+      "invariant": null,
+      "evidence": null
+    }
+  ],
+  "decisions": [
+    {
+      "context": null,
+      "alternatives": null,
+      "decision": null,
+      "consequences": null,
+      "revisit": null
+    },
+    {
+      "context": null,
+      "alternatives": null,
+      "decision": null,
+      "consequences": null,
+      "revisit": null
+    },
+    {
+      "context": null,
+      "alternatives": null,
+      "decision": null,
+      "consequences": null,
+      "revisit": null
+    },
+    {
+      "context": null,
+      "alternatives": null,
+      "decision": null,
+      "consequences": null,
+      "revisit": null
+    }
+  ],
+  "challenges": [
+    {
+      "scenario": null,
+      "risk": null,
+      "response": null,
+      "test": null,
+      "evidence": null,
+      "blocker": null,
+      "owner": null
+    },
+    {
+      "scenario": null,
+      "risk": null,
+      "response": null,
+      "test": null,
+      "evidence": null,
+      "blocker": null,
+      "owner": null
+    },
+    {
+      "scenario": null,
+      "risk": null,
+      "response": null,
+      "test": null,
+      "evidence": null,
+      "blocker": null,
+      "owner": null
+    }
+  ],
+  "actualScore": null,
+  "reviewer": null,
+  "measurements": null
+}

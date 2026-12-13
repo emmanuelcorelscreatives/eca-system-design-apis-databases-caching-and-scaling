@@ -1,0 +1,21 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 11: Estimate Cost Without False Precision
+Resource: Booking cost comparison worksheet
+Purpose: Recreate the demonstrated monthly scenario comparison and replace its assumed rates and quantities with project-specific inputs.
+
+Planning assumptions, not vendor quotes. Dollar rates are per unit per month except queue operations and transfer, which use the units named in the table. Lean and Split model the same customer demand.
+
+Paste the following tab-separated block into Google Sheets starting at A1:
+Component	Unit	Rate low	Rate high	Lean units low	Lean units high	Split units low	Split units high	Lean cost low	Lean cost high	Split cost low	Split cost high
+Compute	instance-month	40	80	2	3	3	5	=C2*E2	=D2*F2	=C2*G2	=D2*H2
+Database	instance-month	120	220	1	2	1	2	=C3*E3	=D3*F3	=C3*G3	=D3*H3
+Cache	node-month	45	85	0	1	1	2	=C4*E4	=D4*F4	=C4*G4	=D4*H4
+Queue	million operations	1	3	1	3	2	5	=C5*E5	=D5*F5	=C5*G5	=D5*H5
+Storage	100 GB-month	2	5	2	4	2	4	=C6*E6	=D6*F6	=C6*G6	=D6*H6
+Transfer	100 GB sent	5	12	4	8	4	8	=C7*E7	=D7*F7	=C7*G7	=D7*H7
+Staff effort	hour	60	90	8	16	18	32	=C8*E8	=D8*F8	=C8*G8	=D8*H8
+Infrastructure subtotal								=SUM(I2:I7)	=SUM(J2:J7)	=SUM(K2:K7)	=SUM(L2:L7)
+Total including staff								=SUM(I2:I8)	=SUM(J2:J8)	=SUM(K2:K8)	=SUM(L2:L8)
+
+Expected results for these assumed inputs: infrastructure subtotal, Lean $225–$890 and Split $311–$1,141; total including staff, Lean $705–$2,330 and Split $1,391–$4,021 per month. To test staff sensitivity, change F8 to 24; J10 becomes 3050. Restore F8 to 16 afterward. Before adapting the worksheet, check that storage is not counted twice and add separate rows for charges your chosen services and scope require.
+
+Verified course plan date: 2026-10-27

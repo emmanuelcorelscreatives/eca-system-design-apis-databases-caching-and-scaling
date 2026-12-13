@@ -1,0 +1,18 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 59: Safe Releases and Schema Changes
+Resource: Booking schema release checklist
+Purpose: A reusable sequence for the demonstrated column migration and staged release.
+
+Example assumption: PostgreSQL bookings(id bigint, note text); the bridge application can update note and customer_note together in one row statement.
+
+[ ] Expand: add nullable customer_note; retain note. Schedule and observe the schema operation.
+[ ] Deploy bridge code that reads note and writes identical values to note and customer_note. Keep customer_note_reads off.
+[ ] Start with a small production rollout. Check booking creation, note edits, request errors, booking success, and database waits before increasing traffic.
+[ ] Confirm every old application instance, in-flight request, worker, and other writer has stopped using the old-only write path.
+[ ] Backfill existing bookings in bounded id ranges; commit each batch and record completed ranges.
+[ ] Run SELECT count(*) FROM bookings WHERE customer_note IS DISTINCT FROM note; Require a zero count before switching reads. Investigate any later mismatch.
+[ ] Enable customer_note_reads gradually while the bridge continues writing both columns. If necessary, turn the flag off and return to the old read path.
+[ ] Keep dual writes throughout the period when rollback to the old application must remain possible.
+[ ] After that rollback window, deploy code that reads and writes only customer_note. Treat this as a new rollback boundary: old code will not see subsequent note edits.
+[ ] Check that no application instance, worker, or job refers to note; then remove note in a separate schema release. Plan forward repair rather than assuming an old application image can reverse data changes.
+
+Verified course plan date: 2026-10-27

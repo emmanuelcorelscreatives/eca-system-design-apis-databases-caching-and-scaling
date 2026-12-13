@@ -1,0 +1,23 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 44: Queue and Event Design
+Resource: message-contract.txt
+Purpose: Copyable ownership, routing, field, and version agreement for the example event.
+
+Event: booking.confirmed.v1
+Producer: Booking service
+Contract owner: Booking service
+Consumers: Notification service; Reporting service
+RabbitMQ exchange: booking-events (fanout)
+Notification queue: notification-events
+Reporting queue: reporting-events
+Meaning: A booking has entered confirmed state.
+Required: eventType, eventId, correlationId, occurredAt, data.bookingId
+eventId: unique identifier for this event
+correlationId: identifier shared by activity from the same request
+data.bookingId: identifier of the confirmed booking
+occurredAt: time the confirmation occurred
+Version: v1 is the agreed event contract.
+Compatible change: add an optional field consumers can ignore.
+Breaking change: publish a new version and coordinate consumer migration.
+
+
+Verified course plan date: 2026-10-27

@@ -1,0 +1,165 @@
+{
+  "kind": "UNRUN_EVIDENCE_TEMPLATE_NOT_A_RESULT",
+  "source": "modules/10/lessons/58-design-load-and-failure-tests/resources/01-booking-test-plan.md",
+  "sourceSha256": "5a2e56b6fcd56a659d6de7745ff8b4be476095420c4ae512e4f92fe318911d2b",
+  "setup": {
+    "isolatedDeployment": null,
+    "applicationVersion": null,
+    "databaseSeed": null,
+    "cacheSafeOriginRate": null,
+    "paymentTestDependency": null,
+    "callDeadlineMs": null,
+    "workerCount": null,
+    "resetProcedure": null,
+    "contractPathsFieldsStatuses": null
+  },
+  "ordinaryFixtureMinimum": {
+    "listingIds": 100,
+    "distinctDisposableSlotIds": 5000
+  },
+  "cases": [
+    {
+      "id": "ordinary",
+      "scope": "baseline/ramp/peak/recovery, no faults",
+      "expected": {
+        "listingP95MsLessThan": 400,
+        "listingP99MsLessThan": 900,
+        "slotP95MsLessThan": 500,
+        "slotP99MsLessThan": 1000,
+        "holdAndConfirmationP99MsLessThan": 1200,
+        "successfulCheckFraction": 1,
+        "droppedIterations": 0
+      },
+      "requiredEvidence": [
+        "achieved arrival rate per journey/phase",
+        "peak-window latency separately",
+        "seed sufficiency and fixture reset",
+        "authoritative allocation checks"
+      ],
+      "actual": {
+        "runId": null,
+        "startedUtc": null,
+        "endedUtc": null,
+        "measurementRefs": [],
+        "outcome": null,
+        "reason": null
+      }
+    },
+    {
+      "id": "contention",
+      "scope": "separate fresh-slot trial",
+      "expected": {
+        "successfulOwners": 1,
+        "conflicts": 1,
+        "activeOwnersInRecords": 1
+      },
+      "requiredEvidence": [
+        "two trusted customer fixtures",
+        "request timelines",
+        "authoritative ownership rows"
+      ],
+      "actual": {
+        "runId": null,
+        "startedUtc": null,
+        "endedUtc": null,
+        "measurementRefs": [],
+        "outcome": null,
+        "reason": null
+      }
+    },
+    {
+      "id": "duplicate",
+      "scope": "separate same-key sequential/concurrent and changed-payload trial",
+      "expected": {
+        "sameKeySamePayload": "same stored outcome",
+        "bookingEffects": 1,
+        "paymentEffects": 1,
+        "changedPayload": "contract-defined conflict"
+      },
+      "requiredEvidence": [
+        "idempotency scope and payload",
+        "stored booking outcome",
+        "authoritative payment effects"
+      ],
+      "actual": {
+        "runId": null,
+        "startedUtc": null,
+        "endedUtc": null,
+        "measurementRefs": [],
+        "outcome": null,
+        "reason": null
+      }
+    },
+    {
+      "id": "provider-timeout",
+      "scope": "baseline and peak independently",
+      "expected": {
+        "uncertainPayment": "pending until reconciled",
+        "duplicateCharges": 0,
+        "confirmationsWithoutRequiredPayment": 0
+      },
+      "requiredEvidence": [
+        "call deadline and injected duration",
+        "injection/removal timestamps",
+        "reconciliation delay",
+        "unaffected browsing latency"
+      ],
+      "actual": {
+        "runId": null,
+        "startedUtc": null,
+        "endedUtc": null,
+        "measurementRefs": [],
+        "outcome": null,
+        "reason": null
+      }
+    },
+    {
+      "id": "cache-loss",
+      "scope": "baseline and peak independently",
+      "expected": {
+        "incorrectConfirmedAllocations": 0,
+        "originTraffic": "at or below tested safe origin capacity",
+        "overload": "contract-defined bounded response"
+      },
+      "requiredEvidence": [
+        "tested safe origin rate",
+        "origin rate during fault",
+        "read latency and recovery timing",
+        "authoritative allocation checks"
+      ],
+      "actual": {
+        "runId": null,
+        "startedUtc": null,
+        "endedUtc": null,
+        "measurementRefs": [],
+        "outcome": null,
+        "reason": null
+      }
+    },
+    {
+      "id": "worker-crash",
+      "scope": "baseline and peak independently",
+      "expected": {
+        "restartAfterSeconds": 120,
+        "backlogClearedWithinSecondsAfterRestart": 300,
+        "lostEvents": 0,
+        "duplicateNotificationEffects": 0
+      },
+      "requiredEvidence": [
+        "durably ready event IDs",
+        "queue depth",
+        "actual notification effects",
+        "booking latency during outage",
+        "fault/recovery timestamps"
+      ],
+      "actual": {
+        "runId": null,
+        "startedUtc": null,
+        "endedUtc": null,
+        "measurementRefs": [],
+        "outcome": null,
+        "reason": null
+      }
+    }
+  ]
+}

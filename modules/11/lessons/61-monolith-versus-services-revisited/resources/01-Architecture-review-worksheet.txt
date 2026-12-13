@@ -1,0 +1,17 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 61: Monolith Versus Services Revisited
+Resource: Architecture review worksheet
+Purpose: Adapt the demonstrated comparison to a booking design and its validation evidence.
+
+Inputs: Peak browsing rate ___; peak hold rate ___; number of delivery teams ___; booking invariant ___; browsing freshness requirement ___. Mark each rate as assumed, modeled, or measured.
+
+Option A — modular monolith: Module owners ___; authoritative hold decision ___; deployment unit ___; scale-out action ___; release cost ___; failure concern ___.
+
+Option B — proposed service split: Search-view owner ___; authoritative hold decision ___; data exchanged ___; independent deployment benefit ___; additional failure path ___; operating owner ___.
+
+Evidence to attach: Peak workload test ___; application load ___; booking latency ___; dependency load ___; shared-release delays ___; failure-test observation ___. Leave a field open rather than treating an assumption as a result.
+
+Decision for the stated inputs ___; reason ___; evidence still needed ___; conditions that would change the decision ___.
+
+Reference checks: Whole-application instances can be a practical scaling choice when independently scaling features provides little benefit. ([learn.microsoft.com](https://learn.microsoft.com/dotnet/architecture/modern-web-apps-azure/common-web-application-architectures?utm_source=openai)) Independent service deployment depends on genuinely separate ownership and releases. ([learn.microsoft.com](https://learn.microsoft.com/en-us/azure/architecture/microservices/?utm_source=openai)) Service boundaries should account for data integrity and communication failures. ([learn.microsoft.com](https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/microservices?utm_source=openai)) A microservices design adds distributed operational work, including monitoring and managing interactions. ([learn.microsoft.com](https://learn.microsoft.com/en-us/azure/architecture/microservices/?utm_source=openai)) A service split should preserve clear ownership of domain data rather than shared write access. ([learn.microsoft.com](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/architect-microservice-container-applications/data-sovereignty-per-microservice?utm_source=openai))
+
+Verified course plan date: 2026-10-27

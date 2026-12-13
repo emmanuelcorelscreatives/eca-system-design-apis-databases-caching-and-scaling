@@ -1,0 +1,113 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 43: Choose Synchronous Versus Asynchronous Work
+Resource: Booking Response Boundary Worksheet
+Purpose: Classify booking tasks according to whether they must finish before the customer receives a response.
+
+BOOKING RESPONSE BOUNDARY WORKSHEET
+
+1. WRITE THE RESPONSE PROMISE
+
+Endpoint or customer action:
+____________________________________________________________
+
+Example response body:
+{
+  "bookingId": "________________",
+  "status": "________________",
+  "slotId": "________________",
+  "paymentStatus": "________________"
+}
+
+In one sentence, what does this response promise the customer?
+____________________________________________________________
+____________________________________________________________
+
+2. APPLY THE CLASSIFICATION TEST
+
+For each task, answer these questions:
+
+A. Must the task succeed to make the response promise true?
+B. If it fails after the response, could the booking become false, unsafe, or unusable?
+C. Could two customers be given ownership of the same resource-slot?
+D. Can the response honestly describe the unfinished result as pending?
+E. Can the task be delayed and repaired without changing the booking’s authoritative state?
+
+Use one classification:
+
+BEFORE RESPONSE — Completion or a known outcome is required before responding.
+AFTER RESPONSE — Completion can be delayed without invalidating the response.
+
+3. COMPLETE THE MATRIX
+
+| Task | Response promise affected | Consequence of later failure | Classification |
+|---|---|---|---|
+| Validate request fields | | | |
+| Authorize the customer | | | |
+| Calculate authoritative price | | | |
+| Claim the resource-slot | | | |
+| Persist the booking record | | | |
+| Determine required payment state | | | |
+| Send confirmation notification | | | |
+| Generate calendar attachment | | | |
+| Update operator dashboard | | | |
+| Update revenue report | | | |
+| Other: ________________________ | | | |
+| Other: ________________________ | | | |
+
+4. DRAW THE RESPONSE BOUNDARY
+
+Place each task on the appropriate side.
+
+BEFORE RESPONSE
+
+1. ________________________________________________________
+2. ________________________________________________________
+3. ________________________________________________________
+4. ________________________________________________________
+5. ________________________________________________________
+
+------------------------ API RESPONSE ------------------------
+
+AFTER RESPONSE
+
+1. ________________________________________________________
+2. ________________________________________________________
+3. ________________________________________________________
+4. ________________________________________________________
+5. ________________________________________________________
+
+5. FAILURE TESTS
+
+Notification provider is unavailable. Should a valid booking request fail?
+Answer: ____________________________________________________
+Reason: ____________________________________________________
+
+Inventory allocation has not completed. Can the API return confirmed?
+Answer: ____________________________________________________
+Reason: ____________________________________________________
+
+Payment is still processing. What truthful status should the response contain?
+Answer: ____________________________________________________
+Reason: ____________________________________________________
+
+A reporting update failed. Does the authoritative booking still exist?
+Answer: ____________________________________________________
+Reason: ____________________________________________________
+
+6. COMPLETED REFERENCE EXAMPLE
+
+| Task | Response promise affected | Consequence of later failure | Classification |
+|---|---|---|---|
+| Validate request fields | The request is valid | Invalid input could be accepted | Before response |
+| Authorize the customer | The customer may create the booking | An unauthorized booking could be created | Before response |
+| Calculate authoritative price | The returned total is correct | The customer could receive a false total | Before response |
+| Claim the resource-slot | The customer owns the requested slot | Two customers could be confirmed | Before response |
+| Persist the booking record | The returned booking exists | The booking could disappear | Before response |
+| Determine required payment state | The returned payment status is truthful | The API could claim payment that did not occur | Before response |
+| Send confirmation notification | The booking is confirmed | Notification delivery can be retried later | After response |
+| Generate calendar attachment | The booking is confirmed | The attachment can be generated later | After response |
+| Update operator dashboard | The booking is confirmed | The dashboard may temporarily lag | After response |
+| Update revenue report | The booking is confirmed | The report may temporarily lag | After response |
+
+Final check: Only delay-tolerant work moves off the critical path.
+
+Verified course plan date: 2026-10-27

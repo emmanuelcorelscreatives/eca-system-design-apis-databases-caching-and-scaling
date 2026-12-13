@@ -1,0 +1,32 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 37: Trace the End-to-End Request Path
+Resource: Booking request-path diagram
+Purpose: Reusable diagram code and a short boundary-check exercise.
+
+Paste into the Mermaid Live Editor:
+
+flowchart LR
+  subgraph client["Client and DNS"]
+    browser["Customer browser"]
+    resolver["DNS resolver"]
+  end
+  subgraph edgeZone["Cloudflare edge"]
+    edge["Edge proxy / TLS endpoint"]
+  end
+  subgraph origin["Origin network"]
+    lb["AWS Application Load Balancer / TLS endpoint"]
+    app["Booking API instance"]
+    subgraph dataZone["Data network"]
+      db["PostgreSQL primary"]
+    end
+  end
+  browser -. DNS lookup and answer .-> resolver
+  browser -->|HTTPS / TLS| edge
+  edge -->|HTTPS / new TLS connection| lb
+  lb -->|HTTPS| app
+  app -->|database connection / TLS| db
+
+Boundary check: For each solid arrow, identify who controls each endpoint, which endpoint ends the protected connection, and what happens to this request if the receiving endpoint cannot be reached. Treat the dotted DNS exchange separately from the forwarded web request.
+
+The diagram uses Mermaid’s documented flowchart, labeled-link, dotted-link, and subgraph syntax. ([mermaid.js.org](https://mermaid.js.org/syntax/flowchart.html?utm_source=openai)) Cloudflare’s documentation distinguishes DNS answers for proxied records from traffic forwarded through its edge. ([developers.cloudflare.com](https://developers.cloudflare.com/fundamentals/concepts/how-cloudflare-works/?utm_source=openai)) Cloudflare documents a mode that encrypts both the browser-to-edge and edge-to-origin connections and validates the origin certificate. ([developers.cloudflare.com](https://developers.cloudflare.com/ssl/origin-configuration/ssl-modes/full-strict/?ref=chatprechakul.com&utm_source=openai)) AWS documents forwarding from an Application Load Balancer to registered targets. ([docs.aws.amazon.com](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/application-load-balancers.html?utm_source=openai)) AWS also documents target groups and health checks for those targets. ([docs.aws.amazon.com](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-target-groups.html?utm_source=openai))
+
+Verified course plan date: 2026-10-27

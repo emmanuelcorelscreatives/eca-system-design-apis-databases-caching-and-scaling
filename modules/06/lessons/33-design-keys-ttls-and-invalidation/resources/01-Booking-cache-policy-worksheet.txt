@@ -1,0 +1,36 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 33: Design Keys, TTLs and Invalidation
+Resource: Booking cache policy worksheet
+Purpose: Apply the lesson’s key, expiry, invalidation, and missed-event rules to another cached response.
+
+For each cached response, fill in:
+1. Response and authoritative owner: __________
+2. Who may see the same answer? Tenant: ____ Visibility or customer scope, if needed: ____
+3. Every request input that can change the answer, including defaults, sort, and page: __________
+4. Canonical key format and one example: __________
+5. Expiry after each fill, and the maximum acceptable stale-display window: __________
+6. Database changes that make the entry stale: __________
+7. How the handler identifies every affected key: __________
+8. What a read does after a deletion or expiry: __________
+9. What happens if the invalidation is missed: __________
+10. Does an authoritative operation recheck the underlying record? __________
+
+Worked search example:
+Owner: authoritative booking database.
+Key: bk:s:v1:t42:Boston:2026-11-14:p2:price:pg1.
+Scope and inputs: tenant t42; normalized city Boston; date; party size; sort; page. Add identity or visibility scope if the response differs by customer.
+Expiry: 180 seconds on every fill.
+Prompt removal: a relevant listing change deletes affected search-key variants.
+Missed removal: the existing entry may be served until its expiry; the next miss reloads from the authoritative source.
+
+Redis CLI practice, on an available Redis instance:
+SET bk:s:v1:t42:Boston:2026-11-14:p2:price:pg1 L9 EX 180
+SET bk:s:v1:t73:Boston:2026-11-14:p2:price:pg1 L8 EX 180
+GET bk:s:v1:t42:Boston:2026-11-14:p2:price:pg1
+TTL bk:s:v1:t42:Boston:2026-11-14:p2:price:pg1
+DEL bk:s:v1:t42:Boston:2026-11-14:p2:price:pg1
+GET bk:s:v1:t42:Boston:2026-11-14:p2:price:pg1
+SET bk:s:v1:t42:Boston:2026-11-14:p2:price:pg1 L9 EX 8
+GET bk:s:v1:t42:Boston:2026-11-14:p2:price:pg1
+Wait more than eight seconds, then repeat the GET and TTL commands for that key. The eight-second replay demonstrates expiry; it does not replace the worked policy’s 180-second search window.
+
+Verified course plan date: 2026-10-27

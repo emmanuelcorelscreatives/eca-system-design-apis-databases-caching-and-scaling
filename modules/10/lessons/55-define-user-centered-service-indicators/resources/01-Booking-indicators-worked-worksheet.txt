@@ -1,0 +1,45 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 55: Define User-Centered Service Indicators
+Resource: Booking indicators worked worksheet
+Purpose: Recreate the hypothetical example and adapt its eligibility and success rules to a booking-system design brief.
+
+Create one Google Sheets worksheet. Enter the following three tab-separated blocks at A1, A9, and A17 respectively. Blank fields are intentionally blank.
+
+A1:E6
+Attempt	Eligible	Outcome	Milliseconds	Good
+S01	yes	usable	420	yes
+S02	yes	usable	740	yes
+S03	yes	timeout		no
+S04	yes	usable	1250	no
+S05	no	invalid		
+
+A9:E14
+Attempt	Eligible	Outcome	Minutes	Good
+B01	yes	confirmed	1	yes
+B02	yes	conflict	1	no
+B03	yes	unknown	2	no
+B04	yes	confirmed	1.5	yes
+B05	no	invalid		
+
+A17:E22
+Booking	Committed	Visible	Seconds	Good
+C01	yes	yes	12	yes
+C02	yes	yes	83	no
+C03	yes	no		no
+C04	yes	yes	42	yes
+C05	no	no		
+
+Enter Eligible, Good, Fraction in G1:I1, G9:I9, and G17:I17. Enter these formulas:
+G2 =COUNTIF(B2:B6,"yes")
+H2 =COUNTIF(E2:E6,"yes")
+I2 =H2/G2
+G10 =COUNTIF(B10:B14,"yes")
+H10 =COUNTIF(E10:E14,"yes")
+I10 =H10/G10
+G18 =COUNTIF(B18:B22,"yes")
+H18 =COUNTIF(E18:E22,"yes")
+I18 =H18/G18
+Format I2, I10, and I18 as percentages. Each block should return 4 eligible, 2 good, and 50%. These are hypothetical exercise values, not production measurements.
+
+Definitions to adapt: Search counts valid customer submissions; good means usable results visible within 800 milliseconds, including correct empty results. Booking counts distinct, well-formed checkout intents, not retries; good means confirmed booking and resolved required payment within two minutes. Confirmation counts durable committed bookings; good means visible in customer booking history within 60 seconds. For all three, use a rolling 28-day period of event start times ending two minutes before evaluation. Retain eligible timeouts, conflicts, unknown outcomes, and missing confirmations as misses. Exclude invalid submissions rejected before the relevant action begins; count exclusions separately. Set final targets against the design brief rather than treating this exercise’s proposed thresholds as established requirements.
+
+Verified course plan date: 2026-10-27

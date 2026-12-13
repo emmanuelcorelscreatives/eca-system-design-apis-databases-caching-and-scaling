@@ -1,0 +1,39 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 51: Circuit Breakers and Bulkheads
+Resource: Dependency isolation design worksheet
+Purpose: Help the learner propose a circuit breaker, a concurrency limit, and truthful degraded responses for one dependency.
+
+DEPENDENCY: __________
+Operations that require it: __________
+Operations that must remain usable without it: __________
+Resources shared between those operations: __________
+
+CIRCUIT BREAKER
+Protected operation: __________
+Provider outcomes counted as failures: __________
+Business rejections excluded from provider failures: __________
+Observation window: __________
+Minimum completed calls before evaluation: __________
+Opening threshold: __________
+Time before limited trial calls: __________
+Number of trial calls and recovery rule: __________
+
+BULKHEAD
+Maximum concurrent dependency calls per instance: __________
+Maximum application instances: __________
+Maximum combined dependency calls: __________
+Queue capacity and behavior when full: __________
+Capacity reserved for independent operations: __________
+
+RESPONSE CASES
+Rejected before any dependency call: __________
+Dependency call sent, outcome unknown: __________
+Required dependency outcome known and durable state recorded: __________
+Existing operation submitted again: __________
+
+MEASUREMENT AND REHEARSAL
+Track actual dependency failures separately from local rejections. Track breaker state, calls in progress, dependency latency, and latency of unaffected operations. Slow or disable the dependency in a controlled test; check that the concurrency cap holds, unaffected operations retain capacity, trial calls remain limited, and no unknown transaction is reported as confirmed.
+
+ILLUSTRATIVE BOOKING ENTRY
+Protect payment calls, not listing searches. Evaluate the last 20 completed payment calls after at least 10 have completed; open at 50% provider failures, wait 30 seconds, and permit 2 recovery trials. Start with at most 12 simultaneous payment calls per instance and no waiting queue. Across 4 instances, that permits up to 48 simultaneous calls, so compare the combined limit with actual provider capacity before adoption. If no call was sent, return temporary unavailability without claiming confirmation. If a sent call times out, retain a pending or unknown booking state and direct the customer to its status. Confirm only after the necessary payment and booking outcomes are known and recorded. All numeric settings here are design examples to test and tune.
+
+Verified course plan date: 2026-10-27

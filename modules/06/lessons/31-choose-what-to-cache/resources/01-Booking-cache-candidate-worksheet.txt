@@ -1,0 +1,13 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 31: Choose What to Cache
+Resource: Booking cache candidate worksheet
+Purpose: Reusable first-pass table for classifying booking-system reads by authority, change trigger, freshness, and stale-copy consequence.
+
+Read | Owner | Changes when | Freshness promise | Candidate / stale effect
+Static content | Published site files | Site release | Published version | Strong candidate; an old logo is mainly a visual issue.
+Listing metadata | Operator-managed listing record | Operator edit | Recent edits; essential instructions need stricter treatment | Candidate; an outdated meeting point can mislead customers.
+Search results | Derived from listing records | Listing edit or search-rule change | Recent matching listings; assess each included field | Conditional; an old result can omit a new tour or show a removed one.
+Slot availability hint | Authoritative booking records | Hold or booking state changes | Advisory when displayed; check authoritative state for a hold | Browsing only; an old free hint cannot grant a place.
+
+Illustrative check: Alice and Bob both see one place appearing free. Alice obtains the hold in authoritative booking state. Bob’s older display still appears free, but his hold attempt receives a conflict. For another product, replace each example row and ask: Who can change the correct value? What would an older copy cause a customer to believe or do?
+
+Verified course plan date: 2026-10-27

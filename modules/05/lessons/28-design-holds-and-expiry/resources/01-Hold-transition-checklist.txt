@@ -1,0 +1,7 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 28: Design Holds and Expiry
+Resource: Hold transition checklist
+Purpose: Apply the lesson’s state and deadline rules to another fixed booking slot.
+
+For each fixed slot, identify one authoritative row and its unique slot identifier. Record state, customer identifier, and a timezone-aware hold deadline. Set a maximum hold duration. Define acquisition only from available, expired, or cancelled. Define confirmation only for the holding customer while database clock time is strictly earlier than the deadline. Define expiry only from held when database clock time is at or after the deadline. Define which customers may cancel and whether cancellation is allowed after confirmation. Make each transition a guarded database update and check whether it changed a row. Ensure an overdue held row cannot confirm even before cleanup runs. When confirmation races expiry, the successful guarded update determines the outcome; neither process may overwrite the other state.
+
+Verified course plan date: 2026-10-27

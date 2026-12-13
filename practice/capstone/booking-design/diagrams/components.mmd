@@ -1,0 +1,31 @@
+flowchart LR
+    Customer["Customer"]
+    Operator["Operator"]
+    Payments["Payment Provider"]
+    Email["Email Provider"]
+    subgraph System ["Booking System"]
+        subgraph API ["Booking API"]
+            Handler["Request Handler"]
+            Catalog["Catalog Module"]
+            Booking["Booking Module"]
+            Adapter["Payment Adapter"]
+            Publisher["Outbox Publisher"]
+        end
+        DB["Booking DB"]
+        Queue["Event Queue"]
+        Worker["Notification Worker"]
+    end
+    Customer -- "HTTPS booking and search" --> Handler
+    Operator -- "HTTPS listing management" --> Handler
+    Handler -- "listing requests" --> Catalog
+    Handler -- "hold and booking requests" --> Booking
+    Catalog -- "SQL: listing records" --> DB
+    Booking -- "SQL: slots, holds, bookings, payment attempts, outbox" --> DB
+    Booking -- "payment request" --> Adapter
+    Adapter -- "HTTPS payment request" --> Payments
+    Payments -- "HTTPS callback" --> Handler
+    Publisher -- "SQL: read and mark outbox" --> DB
+    Publisher -- "publish event" --> Queue
+    Queue -- "deliver event" --> Worker
+    Worker -- "SQL: own delivery receipts" --> DB
+    Worker -- "HTTPS confirmation" --> Email

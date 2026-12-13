@@ -1,0 +1,13 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 39: Design Stateless Application Instances
+Resource: Dockerfile
+Purpose: Builds the local Flask lab application.
+
+FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY app.py .
+CMD ["flask", "--app", "app", "run", "--host=0.0.0.0", "--port=5000"]
+
+
+Verified course plan date: 2026-10-27

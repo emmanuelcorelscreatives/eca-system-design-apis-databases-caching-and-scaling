@@ -1,0 +1,7 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 10: Build a Latency Budget
+Resource: Booking latency budget worksheet
+Purpose: Recreate the two illustrative allocations and test how a changed component allowance affects each target.
+
+In Google Sheets, enter these values by cell. A1: Stage; B1: Search (ms); C1: Booking write (ms). A2: Network; B2: 90; C2: 100. A3: Application; B3: 75; C3: 150. A4: Database; B4: 185; C4: 300. A5: Provider setup; B5: 0; C5: 250. A6: Reserve; B6: 50; C6: 100. A7: Allocated total; B7: =SUM(B2:B6); C7: =SUM(C2:C6). A8: Target; B8: 400; C8: 900. A9: Headroom; B9: =B8-B7; C9: =C8-C7. Expected arithmetic for these illustrative inputs: B7 = 400, B9 = 0, C7 = 900, C9 = 0. Try C5 = 450: C7 becomes 1100 and C9 becomes -200. Restore C5 to 250 afterward. Treat row values as design allocations, not measured p95 values. Measure the p95 of complete requests separately for each request type; the booking-write response in this example is pending payment, not proof of payment completion.
+
+Verified course plan date: 2026-10-27

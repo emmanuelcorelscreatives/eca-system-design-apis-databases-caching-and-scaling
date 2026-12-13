@@ -1,0 +1,27 @@
+sequenceDiagram
+    participant Publisher as Outbox Publisher
+    participant DB as Booking DB
+    participant Queue as Event Queue
+    participant Worker as Notification Worker
+    participant Email as Email Provider
+    Publisher->>DB: Read committed outbox event E
+    DB-->>Publisher: Event E is not marked published
+    Publisher->>Queue: Publish E
+    Queue-->>Publisher: Accepted
+    Note over Publisher: Stops before marking E published
+    Publisher->>DB: After restart, read E again
+    DB-->>Publisher: E is not marked published
+    Publisher->>Queue: Publish E again
+    Queue-->>Publisher: Accepted
+    Publisher->>DB: Mark E published
+    Queue->>Worker: First delivery of E
+    Worker->>DB: Look up delivery receipt for E
+    DB-->>Worker: No receipt
+    Worker->>Email: Send confirmation
+    Email-->>Worker: Accepted
+    Worker->>DB: Record delivery receipt for E
+    Worker->>Queue: Acknowledge first delivery
+    Queue->>Worker: Duplicate delivery of E
+    Worker->>DB: Look up delivery receipt for E
+    DB-->>Worker: Receipt exists
+    Worker->>Queue: Acknowledge without another send

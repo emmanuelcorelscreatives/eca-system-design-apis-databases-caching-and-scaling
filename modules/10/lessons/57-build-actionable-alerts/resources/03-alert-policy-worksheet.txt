@@ -1,0 +1,34 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 57: Build Actionable Alerts
+Resource: alert-policy-worksheet
+Purpose: A fillable action-oriented alert policy with the lesson’s proposed booking examples.
+
+Before using a threshold, compare it with the service target, observed traffic, and available response time. Confirm the named owner has a working notification destination.
+
+1. Booking confirmation failures
+Condition: Unexpected-failure ratio over five minutes > 5%, with at least 100 eligible attempts in that same window.
+Duration: 5 minutes continuously.
+Severity and owner: Page; booking on-call.
+First action: Check confirmation errors by route; then inspect database and payment dependency health.
+
+2. Delayed booking notifications
+Condition: Oldest waiting notification age > 2 minutes. For Amazon SQS, ApproximateAgeOfOldestMessage is an approximate queue-age signal, not an exact customer-delay measurement.
+Duration: 2 minutes continuously.
+Severity and owner: Page; booking on-call.
+First action: Check worker progress, then processing failures.
+
+3. Database connection saturation
+Condition: More than 80% of allowed connections in use.
+Duration: 10 minutes continuously.
+Severity and owner: Diagnostic notification or work ticket; database operations.
+First action: Check active connections and whether usage is climbing. Customer-facing booking failures have a separate paging rule.
+
+4. Backup freshness
+Condition: Age of last completed, usable backup > 8 hours; example schedule every 6 hours, with a 12-hour recovery-point target.
+Duration: 15 minutes continuously.
+Severity and owner: Page; data on-call.
+First action: Inspect the latest backup job and confirm a recovery point exists. Keep restore-test evidence separately.
+
+For each signal, decide: What does missing data mean? Who checks the measurement path? What action follows a page? Which repeated pages should be retuned after an incident?
+
+
+Verified course plan date: 2026-10-27

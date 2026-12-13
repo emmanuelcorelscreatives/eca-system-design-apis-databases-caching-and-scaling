@@ -1,0 +1,32 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 5: Start Simple and Record Decisions
+Resource: Example booking-system architecture decision record
+Purpose: A complete example to save as docs/adr/0001-deployment-boundary.md and adapt to your own proposed decision.
+
+# Deployment boundary for the booking system
+
+Status: Proposed
+
+## Context
+
+We are designing an online booking system with customer browsing, holds, and confirmations, plus operator work. The deployment boundary is undecided. We want clear ownership of code without taking on coordination work before it earns its place.
+
+## Options
+
+- Modular monolith: keep browsing, booking, and operator code in distinct modules within one deployable application.
+- Independently deployed services: separate suitable business capabilities into applications that can be released individually.
+
+## Decision
+
+Start with a modular monolith. Keep browsing, booking, and operator responsibilities visibly separated in code. Reconsider deployment boundaries when observed delivery or operating needs justify the added coordination.
+
+## Consequences
+
+One application release includes changes across its modules. This keeps the initial deployment arrangement simpler, but unrelated changes may have to join the same release. Maintain clear internal module boundaries.
+
+Independently deployed services would permit separate releases, while adding coordination across service interfaces and deployments.
+
+## Revisit trigger
+
+Review this decision if three scheduled releases in one month are delayed because unrelated modules must ship together. Record the delays and the modules involved before proposing a new boundary.
+
+Verified course plan date: 2026-10-27

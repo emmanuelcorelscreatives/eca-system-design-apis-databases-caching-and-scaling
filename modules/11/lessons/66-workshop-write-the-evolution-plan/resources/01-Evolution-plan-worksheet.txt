@@ -1,0 +1,17 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 66: Workshop: Write the Evolution Plan
+Resource: Evolution plan worksheet
+Purpose: A fill-in structure for the hour-long architecture recommendation.
+
+Workload and targets: Record peak search and booking demand, search p95 target, confirmation-delay target, availability target, and the date of each assumption.
+
+Model: Use columns Item | Launch | Growth. Include application capacity; authoritative database and availability setup; cache; workers; routing; logs, storage, and transfer; other provider and backup costs; monthly operations hours; and loaded hourly cost. Total each option as infrastructure and usage costs plus operations hours times hourly cost. Record region, usage quantities, pricing basis, estimate date, and low/high assumptions. Do not treat sample lesson amounts as vendor quotes.
+
+Comparison: For each complete option, state booking authority, search-read path, recovery approach, measured or unmeasured latency, monthly cost range, and operating owner. Write one recommendation and the evidence that would reverse it.
+
+Triggers: For cache, replica, separate workers, and a search-service boundary, fill Change | Metric and source | Threshold and measurement window | Cheaper fixes to rule out | Validation test and pass condition | Correctness guardrail | Decision owner. Treat thresholds as proposals until matched to your service targets.
+
+Decision records: Write at least four. For each, fill Decision | Context | Chosen option | Rejected alternative | Consequences and costs | Trigger to revisit | Evidence required before changing. Suggested records: launch deployment, search cache, read replica, separate workers, search-service boundary.
+
+Final check: Every priced component appears in its option; every growth step has a measurable trigger and test; read freshness is explicit; only the authoritative database allocates a slot; and the rejected design has a clear condition under which it becomes preferable.
+
+Verified course plan date: 2026-10-27

@@ -1,0 +1,16 @@
+System Design: APIs, Databases, Caching and Scaling — Lesson 4: Define Performance and Reliability Targets
+Resource: Quality target worksheet
+Purpose: Draft and check measurable quality goals for a booking-system design.
+
+For each target, fill in: customer action; eligible events or records; good outcome; threshold; measurement start and end where relevant; time window and time zone; exclusions; person who agrees the target.
+
+Example proposals for discussion, not observed service results:
+1. Search latency: p95 <= 500 ms over a rolling 28-day window. Include authorized, valid customer searches with successful responses, including empty results. Time from receipt at the public application boundary to completion of the response.
+2. Booking-write latency: p95 <= 1,000 ms over a rolling 28-day window. Include successful create-booking requests that return an identified, committed booking. Use the same timing boundary.
+3. Booking outcome: >= 99.5% good outcomes over a rolling 28-day window. Denominator: well-formed create-booking requests from authorized customers. Numerator: committed bookings returned plus correct slot-conflict responses. Server errors, timeouts, and ambiguous outcomes are not good.
+4. Request availability: >= 99.9% usable responses during each UTC calendar month. Denominator: authorized, valid customer searches and create-booking requests. Numerator: valid search results, committed booking responses, and correct slot-conflict responses. Do not count malformed or unauthorized requests; do count valid requests that receive server errors.
+5. Booking durability: 100% of acknowledged, confirmed booking IDs in each rolling 90-day cohort that remain within required retention are recoverable with the correct ID and state. Reconcile acknowledgments against retained records and investigate missing IDs. A retained cancelled booking has a cancelled state; a temporary inability to read a record is not by itself proof of permanent loss.
+
+Review questions: Does a combined measure conceal a failing customer action? Could failed requests make a latency measure look faster? Is a correct inventory conflict distinguished from a system error? Does 'monthly' mean a calendar month or a rolling interval? Are these proposed thresholds acceptable to the business owner?
+
+Verified course plan date: 2026-10-27

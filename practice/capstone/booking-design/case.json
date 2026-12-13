@@ -1,0 +1,115 @@
+{
+  "revision": "capstone-example-v1",
+  "kind": "DESIGNED_NOT_EXECUTED",
+  "ids": {
+    "listing": "L7",
+    "slot": "S42",
+    "customer": "C8",
+    "hold": "H9",
+    "booking": "B12",
+    "attempt": "P5",
+    "providerRef": "PAY4"
+  },
+  "journeys": [
+    {
+      "name": "search",
+      "status": 200,
+      "booking": null,
+      "claim": null,
+      "payment": null,
+      "execution": "unrun",
+      "artifact": null
+    },
+    {
+      "name": "hold",
+      "status": 201,
+      "booking": null,
+      "claim": "HELD",
+      "payment": null,
+      "execution": "unrun",
+      "artifact": null
+    },
+    {
+      "name": "confirmation",
+      "status": 202,
+      "booking": "PENDING_PAYMENT",
+      "claim": "PENDING_PAYMENT",
+      "payment": "UNKNOWN",
+      "execution": "unrun",
+      "artifact": null
+    },
+    {
+      "name": "reconciliation",
+      "status": 200,
+      "booking": "CONFIRMED",
+      "claim": "CONFIRMED",
+      "payment": "SUCCEEDED",
+      "execution": "unrun",
+      "artifact": null
+    },
+    {
+      "name": "cancellation",
+      "status": 200,
+      "booking": "CANCELLED",
+      "claim": null,
+      "payment": "SUCCEEDED",
+      "execution": "unrun",
+      "artifact": null
+    }
+  ],
+  "cases": {
+    "l67": {
+      "average": [
+        30,
+        3,
+        1,
+        2
+      ],
+      "peak": [
+        150,
+        25,
+        10,
+        12
+      ],
+      "growth": [
+        1500,
+        250,
+        100,
+        120
+      ],
+      "burstExtraHolds": 80
+    },
+    "l70": {
+      "search": 400,
+      "holds": 40,
+      "confirmations": 8,
+      "hit": "0.90",
+      "originLimit": 100,
+      "writerLimit": 30
+    },
+    "l71": {
+      "search": 120,
+      "holds": 12,
+      "proposedP95Ms": 500
+    }
+  },
+  "rubric": [
+    15,
+    20,
+    25,
+    20,
+    20
+  ],
+  "actualScore": null,
+  "reviewer": null,
+  "cost": {
+    "monolith": null,
+    "services": null
+  },
+  "evidence": {
+    "load": null,
+    "payment": null,
+    "recovery": null,
+    "defense": null
+  }
+}
